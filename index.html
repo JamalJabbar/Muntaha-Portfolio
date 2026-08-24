@@ -419,6 +419,11 @@
       letter-spacing: .2em;
       text-transform: uppercase;
       pointer-events: none;
+      transition: transform .45s var(--ease);
+    }
+
+    #chapter-readout.clears-colophon {
+      transform: translate3d(0, -64px, 0);
     }
 
     #chapter-readout b {
@@ -1473,7 +1478,7 @@
   <aside id="maomao-guide" aria-label="Maomao guide">
     <div id="maomao-speech">A quiet system reveals itself to anyone patient enough to observe.<small>Maomao's field
         note</small></div>
-    <img src="Maomao-cutout.png" alt="Maomao from The Apothecary Diaries, standing in green and plum robes"
+    <img src="Maomao-cutout.png?v=2fbc0d04" alt="Maomao from The Apothecary Diaries, standing in green and plum robes"
       width="1024" height="1536">
   </aside>
 
@@ -1811,6 +1816,14 @@
         button.addEventListener("click", () => scrollTo({ top: anchors[index], behavior: reduceMotion.matches ? "auto" : "smooth" }));
         dom.rail.appendChild(button);
       });
+
+      const colophon = $(".colophon");
+      if (colophon) {
+        const colophonObserver = new IntersectionObserver(([entry]) => {
+          dom.readout.classList.toggle("clears-colophon", entry.isIntersecting);
+        });
+        colophonObserver.observe(colophon);
+      }
 
       function openDetail(index, source = "dom") {
         const project = PROJECTS[index];
@@ -2206,7 +2219,7 @@
           landStone: new THREE.MeshStandardMaterial({ name: "embedded-fieldstone", color: 0xffffff, roughness: 1, metalness: 0, flatShading: true, vertexColors: true }),
           grass: grassMaterial(),
           bronze: new THREE.MeshStandardMaterial({ color: 0x80622d, roughness: .38, metalness: .75 }),
-          paper: new THREE.MeshStandardMaterial({ color: 0xffe8aa, roughness: .78, emissive: 0xd9903c, emissiveIntensity: .4 }),
+          paper: new THREE.MeshBasicMaterial({ color: 0xffcc82, toneMapped: false }),
           bark: new THREE.MeshStandardMaterial({ name: "aged-tree-bark", color: 0x8a725f, map: barkMap, roughness: .96, metalness: 0 }),
           foliage: new THREE.MeshStandardMaterial({ color: 0x496a4e, roughness: .9, side: THREE.DoubleSide }),
           blossom: new THREE.MeshStandardMaterial({ color: 0xd98d98, roughness: .8, side: THREE.DoubleSide }),
@@ -2341,15 +2354,46 @@
         WORLD.architecture.add(group); return group;
       }
 
-      function createLantern(x, z, y = 1.15, s = 1) {
-        const group = new THREE.Group(); group.position.set(x, y, z); group.scale.setScalar(s);
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(.12, .17, 1.25, 10), WORLD.materials.stone); post.position.y = .62; post.castShadow = true; group.add(post);
-        addBox(group, [.74, .14, .74], [0, 1.27, 0], WORLD.materials.stone);
-        addBox(group, [.52, .58, .52], [0, 1.62, 0], WORLD.materials.jade);
-        const paper = new THREE.Mesh(new THREE.BoxGeometry(.36, .42, .36), WORLD.materials.paper); paper.position.y = 1.62; group.add(paper);
-        const roof = new THREE.Mesh(new THREE.CylinderGeometry(.1, .6, .34, 4), WORLD.materials.roof); roof.position.y = 2.08; roof.rotation.y = Math.PI / 4; group.add(roof);
-        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .28 })); glow.position.y = 1.65; glow.scale.set(3.2, 3.2, 1); group.add(glow);
-        WORLD.lanterns.push({ group, glow }); WORLD.architecture.add(group);
+      function createLantern(x, z, groundY = 0, s = 1) {
+        const group = new THREE.Group();
+        group.name = "grounded-stone-lantern";
+        group.position.set(x, groundY, z); group.scale.setScalar(s);
+
+        // A broad, layered foot makes the contact point legible from the long approach.
+        const foundation = new THREE.Mesh(new THREE.CylinderGeometry(.48, .56, .22, 8), WORLD.materials.stoneDark);
+        foundation.position.y = .11; foundation.castShadow = true; foundation.receiveShadow = true; group.add(foundation);
+        addBox(group, [.84, .13, .84], [0, .255, 0], WORLD.materials.stone, true, true);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(.16, .22, .78, 8), WORLD.materials.stone);
+        post.position.y = .69; post.castShadow = true; post.receiveShadow = true; group.add(post);
+        const shelf = new THREE.Mesh(new THREE.CylinderGeometry(.43, .35, .14, 8), WORLD.materials.stone);
+        shelf.position.y = 1.12; shelf.castShadow = true; shelf.receiveShadow = true; group.add(shelf);
+
+        // Four luminous paper faces sit inside a jade cage instead of being hidden in a solid box.
+        addBox(group, [.64, .09, .64], [0, 1.235, 0], WORLD.materials.jade);
+        addBox(group, [.64, .09, .64], [0, 1.705, 0], WORLD.materials.jade);
+        [-.255, .255].forEach(px => [-.255, .255].forEach(pz => {
+          addBox(group, [.075, .5, .075], [px, 1.47, pz], WORLD.materials.jade);
+        }));
+        const paneGeometry = new THREE.PlaneGeometry(.38, .35);
+        [[0, 1.47, .294, 0], [0, 1.47, -.294, Math.PI], [.294, 1.47, 0, Math.PI / 2], [-.294, 1.47, 0, -Math.PI / 2]].forEach(([px, py, pz, ry]) => {
+          const pane = new THREE.Mesh(paneGeometry, WORLD.materials.paper);
+          pane.position.set(px, py, pz); pane.rotation.y = ry; group.add(pane);
+        });
+
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(.66, .7, .09, 4), WORLD.materials.stoneDark);
+        brim.position.y = 1.79; brim.rotation.y = Math.PI / 4; brim.castShadow = true; group.add(brim);
+        const roof = new THREE.Mesh(new THREE.CylinderGeometry(.09, .58, .3, 4), WORLD.materials.roof);
+        roof.position.y = 1.985; roof.rotation.y = Math.PI / 4; roof.castShadow = true; group.add(roof);
+        const finial = new THREE.Mesh(new THREE.SphereGeometry(.085, 10, 8), WORLD.materials.bronze);
+        finial.position.y = 2.18; group.add(finial);
+
+        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture("255,171,82"), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .2 }));
+        glow.position.y = 1.47; glow.scale.set(2.35, 2.35, 1); group.add(glow);
+        const light = new THREE.PointLight(0xffa34f, coarsePointer.matches ? .48 : .72, 5.2 * s, 2);
+        light.position.y = 1.47; group.add(light);
+
+        WORLD.lanterns.push({ group, glow, light, baseIntensity: light.intensity });
+        WORLD.architecture.add(group);
       }
 
       function createLeafClusterGeometry(blossom = false) {
@@ -2734,7 +2778,13 @@
         const audienceCourt = new THREE.Mesh(applyPlaneUVs(new THREE.PlaneGeometry(52, 30), 52, 30, WORLD.materials.courtyard.userData.tileScale), WORLD.materials.courtyard);
         audienceCourt.rotation.x = -Math.PI / 2; audienceCourt.position.set(0, 1.205, -43); audienceCourt.receiveShadow = true; audienceCourt.name = "textured-audience-court"; WORLD.architecture.add(audienceCourt);
         createBalustrade(-27, -27, 27, -27, 1.25); createBalustrade(-27, -58, 27, -58, 1.25); createBalustrade(-27, -27, -27, -58, 1.25); createBalustrade(27, -27, 27, -58, 1.25);
-        [-7.3, 7.3].forEach(x => [-4, 19, -16, -31].forEach(z => createLantern(x, z, 1.05, z === -31 ? 1.15 : .9)));
+        const lanternRows = [
+          { z: 19, groundY: -.03, scale: .9 },
+          { z: -4, groundY: -.03, scale: .9 },
+          { z: -16, groundY: -.03, scale: .9 },
+          { z: -31, groundY: 1.205, scale: 1.15 }
+        ];
+        [-7.3, 7.3].forEach(x => lanternRows.forEach(row => createLantern(x, row.z, row.groundY, row.scale)));
         for (let i = 0; i < 8; i++) { const pond = new THREE.Mesh(new THREE.CircleGeometry(1.1 + i % 3 * .25, 20), WORLD.materials.water); pond.rotation.x = -Math.PI / 2; pond.position.set(-18 + (i % 4) * 3.4, .06, -9 - Math.floor(i / 4) * 4); WORLD.chapterSets.add(pond); const lotus = new THREE.Mesh(new THREE.SphereGeometry(.22, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), WORLD.materials.blossom); lotus.position.set(pond.position.x, .18, pond.position.z); WORLD.chapterSets.add(lotus); }
         createSeal(0, -4.5, 7.8, -34, "J"); createSeal(1, 0, 9.1, -33.5, "V"); createSeal(2, 4.5, 7.8, -34, "L");
       }
@@ -2816,7 +2866,13 @@
         WORLD.foliageMaterials.forEach(material => { if (material.userData.shader?.uniforms?.uLeafTime) material.userData.shader.uniforms.uLeafTime.value = reduceMotion.matches ? 0 : runtime; });
         if (WORLD.materials.grass.userData.shader?.uniforms?.uGrassTime) WORLD.materials.grass.userData.shader.uniforms.uGrassTime.value = reduceMotion.matches ? 0 : runtime;
         if (WORLD.water && !reduceMotion.matches) { WORLD.water.material.color.setHSL(.46, .23, .50 + Math.sin(runtime * .35) * .025); }
-        WORLD.lanterns.forEach((lantern, n) => { lantern.glow.material.opacity = .19 + Math.sin(runtime * 1.5 + n) * .035; });
+        WORLD.lanterns.forEach((lantern, n) => {
+          const flicker = reduceMotion.matches ? 1 : .94
+            + Math.sin(runtime * (2.15 + n * .07) + n * 1.7) * .055
+            + Math.sin(runtime * (5.4 + n * .11) + n * .63) * .022;
+          lantern.glow.material.opacity = .17 + flicker * .045;
+          lantern.light.intensity = lantern.baseIntensity * flicker;
+        });
         const sealWeight = lerp(a.seal, b.seal, local);
         WORLD.seals.forEach((seal, n) => { if (!reduceMotion.matches) { seal.group.position.y = seal.baseY + Math.sin(runtime * .8 + n * 1.7) * .13; seal.group.rotation.z = Math.sin(runtime * .4 + n) * .035; } const active = seal.state === "active" ? 1 : seal.state === "hover" ? .65 : 0; seal.glow.material.opacity = .08 + sealWeight * .2 + active * .38; seal.disc.material.emissiveIntensity = .15 + sealWeight * .35 + active * .9; seal.group.scale.setScalar(1 + active * .12); });
         WORLD.sunDisc.material.opacity = .62 + Math.sin(runtime * .2) * .05;
