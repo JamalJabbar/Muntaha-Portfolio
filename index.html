@@ -1,0 +1,2411 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#edf0df">
+  <meta name="description"
+    content="A scroll-controlled Three.js cybersecurity portfolio set inside a luminous imperial palace.">
+  <title>Muntaha Attef — The Palace of Signals</title>
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f2ecd8'/%3E%3Cpath d='M10 31h44M16 25h32M22 20h20M13 36h38v13H13z' fill='none' stroke='%23a72d2b' stroke-width='4'/%3E%3Ccircle cx='32' cy='14' r='4' fill='%23bc8d35'/%3E%3C/svg%3E">
+  <style>
+    /*
+      WORLD BIBLE — THE PALACE OF SIGNALS
+      World sentence: travel from the outer Meridian Gate through an imperial cyber archive as
+      education becomes operational experience, investigation craft, shipped projects, and an open invitation.
+      Interaction contract: native scroll owns camera/global time; pointer, touch, and keyboard inspect local seals.
+
+      Scale: 1 unit = 1 metre; human reference = 1.7 units; 3-level detail hierarchy = silhouette/structure/accent.
+      Topology: one continuous axial palace compound. Seams pass through gates, eaves, blossom veils, or water haze.
+      Landscape: three original heightfield ridge layers with height/slope color; hierarchical bark trees with instanced leaf clusters.
+      Palette: rice paper #f3efdf, jade #315d50, cinnabar #a62f2d, roof gold #b9852e, ink #172321, sky #bcdde2.
+      Materials: matte vermilion lacquer, pale limestone, glazed ochre tile, jade glass, aged bronze, paper light.
+      Lighting: one warm sun/key, cool hemisphere fill, restrained lantern practicals, light depth fog; no dark grade.
+      Typography: editorial serif display + quiet sans utility; left/right alternating copy in real semantic HTML.
+      Motion: 5.4 camera damping, <= .55 unit pointer parallax, 0.08 m/s petals, scrubbed DOM reveals.
+
+      SCENE GRAPH
+      scene > worldRoot > environment / architecture / chapterSets / interactives / atmosphere
+      DOM   > semantic story chapters / fixed navigation / chapter rail / Maomao guide / local detail panel
+
+      ASSET LEDGER
+      critical: procedural geometry + four generated WebP material maps, pinned Three r149 + GSAP CDN runtime.
+      supplied: Maomaopng.png (guide), Imperial Palace.jpg (WebGL fallback only), Palace textures.jpg (material reference).
+      generated: gold roof tile / vermilion lacquer / pale masonry / mountain limestone.
+      texture pipeline: four-way half-offset blend + mirrored seam finish; sRGB base color; runtime bump/roughness; world UVs.
+      fallback: semantic story remains complete; supplied palace still replaces the canvas.
+
+      PERFORMANCE LEDGER
+      target: iPhone 12-class / integrated laptop GPU; 60fps target, 40fps fallback.
+      DPR: mobile 1.25, desktop 1.65; 1 shadowed light; <= 90 draw calls goal; <= 300k visible triangles.
+      quality cuts: DPR -> shadows -> petal density -> optional haze. Landmarks and story are never removed.
+    */
+
+    :root {
+      --paper: #f3efdf;
+      --paper-deep: #e6dec6;
+      --ink: #172321;
+      --ink-soft: #4f5e58;
+      --jade: #315d50;
+      --jade-light: #8db1a0;
+      --cinnabar: #a62f2d;
+      --cinnabar-bright: #c44a3f;
+      --gold: #b9852e;
+      --gold-light: #dfbd67;
+      --line: rgba(33, 66, 58, .18);
+      --line-strong: rgba(33, 66, 58, .35);
+      --pad: clamp(20px, 4vw, 64px);
+      --nav-h: 78px;
+      --ease: cubic-bezier(.22, .8, .25, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scrollbar-color: var(--cinnabar) #e8e0cb;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.is-loading {
+      overflow: hidden;
+    }
+
+    ::selection {
+      background: var(--cinnabar);
+      color: #fff8e9;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      color: inherit;
+      font: inherit;
+    }
+
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--cinnabar);
+      outline-offset: 5px;
+    }
+
+    #world-canvas,
+    #fallback-world {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    #world-canvas {
+      z-index: 0;
+      display: block;
+      background: #c9e2df;
+    }
+
+    #fallback-world {
+      z-index: 0;
+      display: none;
+      background:
+        linear-gradient(90deg, rgba(242, 237, 218, .96) 0%, rgba(242, 237, 218, .62) 42%, rgba(242, 237, 218, .05) 75%),
+        linear-gradient(0deg, rgba(105, 143, 131, .28), transparent 58%),
+        url("Imperial Palace.jpg") center / cover no-repeat;
+    }
+
+    .no-webgl #world-canvas {
+      display: none;
+    }
+
+    .no-webgl #fallback-world {
+      display: block;
+    }
+
+    #paper-wash,
+    #grain,
+    #cloud-frame,
+    #near-plane {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    #paper-wash {
+      z-index: 2;
+      background:
+        linear-gradient(90deg, rgba(246, 241, 223, .70) 0%, rgba(246, 241, 223, .26) 27%, transparent 47%),
+        linear-gradient(0deg, rgba(234, 223, 194, .34), transparent 27%);
+      transition: opacity .5s linear;
+    }
+
+    #grain {
+      z-index: 60;
+      opacity: .065;
+      mix-blend-mode: multiply;
+      background-image:
+        repeating-radial-gradient(circle at 17% 29%, rgba(43, 56, 48, .48) 0 0.55px, transparent .8px 4px),
+        repeating-linear-gradient(104deg, rgba(255, 255, 255, .4) 0 1px, transparent 1px 8px);
+      background-size: 92px 88px, 130px 130px;
+    }
+
+    #cloud-frame {
+      z-index: 3;
+      opacity: .58;
+      background:
+        radial-gradient(ellipse 33% 8% at 12% 92%, rgba(255, 255, 255, .88), transparent 70%),
+        radial-gradient(ellipse 32% 10% at 91% 16%, rgba(255, 255, 255, .7), transparent 72%),
+        radial-gradient(ellipse 24% 8% at 84% 90%, rgba(255, 255, 255, .6), transparent 74%);
+      filter: blur(5px);
+    }
+
+    #near-plane {
+      z-index: 27;
+      overflow: hidden;
+    }
+
+    .branch {
+      position: absolute;
+      width: min(34vw, 510px);
+      height: min(30vw, 390px);
+      opacity: 0;
+      transform: translate3d(8%, -8%, 0) rotate(-4deg);
+      transition: opacity .8s var(--ease), transform 1.1s var(--ease), filter .8s var(--ease);
+      filter: blur(6px);
+    }
+
+    .branch.is-visible {
+      opacity: .86;
+      transform: none;
+      filter: none;
+    }
+
+    .branch.one {
+      right: -8%;
+      top: 4%;
+    }
+
+    .branch.two {
+      left: -10%;
+      bottom: -5%;
+      transform-origin: bottom left;
+      transform: rotate(176deg) translate3d(-6%, 5%, 0);
+    }
+
+    .branch svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      background: var(--paper);
+      transition: opacity .75s var(--ease), visibility .75s;
+    }
+
+    #preloader.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .pre-inner {
+      width: min(420px, 78vw);
+      text-align: center;
+    }
+
+    .pre-seal {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 24px;
+      color: var(--cinnabar);
+    }
+
+    .pre-kicker {
+      margin: 0 0 14px;
+      color: var(--jade);
+      font-size: 10px;
+      letter-spacing: .34em;
+      text-transform: uppercase;
+    }
+
+    .pre-title {
+      margin: 0 0 24px;
+      font: 500 clamp(28px, 6vw, 44px)/1.1 Georgia, "Times New Roman", serif;
+    }
+
+    .pre-track {
+      height: 2px;
+      background: rgba(49, 93, 80, .14);
+      overflow: hidden;
+    }
+
+    .pre-track i {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--cinnabar);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+
+    .pre-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 11px;
+      color: var(--ink-soft);
+      font-size: 9px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .topbar {
+      position: fixed;
+      z-index: 50;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 0 var(--pad);
+      border-bottom: 1px solid transparent;
+      transition: background .4s, border-color .4s, backdrop-filter .4s;
+    }
+
+    .topbar.stuck {
+      background: rgba(243, 239, 223, .72);
+      border-color: var(--line);
+      backdrop-filter: blur(15px) saturate(1.2);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand svg {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+    }
+
+    .brand-copy {
+      display: grid;
+      line-height: 1;
+      gap: 5px;
+    }
+
+    .brand-copy b {
+      font: 600 12px/1 ui-sans-serif, system-ui;
+      letter-spacing: .25em;
+    }
+
+    .brand-copy small {
+      color: var(--ink-soft);
+      font-size: 8px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    .navlinks {
+      display: flex;
+      gap: clamp(18px, 2.8vw, 44px);
+      margin-left: auto;
+    }
+
+    .navlinks a {
+      position: relative;
+      color: var(--ink-soft);
+      font-size: 10px;
+      font-weight: 650;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .navlinks a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 100%;
+      bottom: -8px;
+      height: 1px;
+      background: var(--cinnabar);
+      transition: right .4s var(--ease);
+    }
+
+    .navlinks a:hover,
+    .navlinks a[aria-current="true"] {
+      color: var(--ink);
+    }
+
+    .navlinks a:hover::after,
+    .navlinks a[aria-current="true"]::after {
+      right: 0;
+    }
+
+    .availability {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 9px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .availability i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4d8364;
+      box-shadow: 0 0 0 4px rgba(77, 131, 100, .13);
+    }
+
+    #chapter-rail {
+      position: fixed;
+      z-index: 45;
+      top: 50%;
+      right: clamp(14px, 2vw, 30px);
+      transform: translateY(-50%);
+      display: grid;
+      gap: 11px;
+    }
+
+    #chapter-rail button {
+      position: relative;
+      width: 30px;
+      height: 20px;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    #chapter-rail button::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 50%;
+      width: 12px;
+      height: 1px;
+      background: rgba(23, 35, 33, .35);
+      transition: width .35s var(--ease), background .35s;
+    }
+
+    #chapter-rail button.on::before,
+    #chapter-rail button:hover::before {
+      width: 27px;
+      background: var(--cinnabar);
+    }
+
+    #progress-track {
+      position: fixed;
+      z-index: 46;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: rgba(49, 93, 80, .08);
+    }
+
+    #progress-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--cinnabar);
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+
+    #chapter-readout {
+      position: fixed;
+      z-index: 44;
+      left: var(--pad);
+      bottom: 24px;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      color: var(--ink-soft);
+      font-size: 9px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    #chapter-readout b {
+      color: var(--cinnabar);
+      font: 500 28px/1 Georgia, serif;
+      letter-spacing: 0;
+    }
+
+    #maomao-guide {
+      position: fixed;
+      z-index: 34;
+      right: clamp(18px, 3vw, 48px);
+      bottom: 0;
+      width: clamp(160px, 20vw, 290px);
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, 24px, 0);
+      transition: opacity .6s var(--ease), transform .8s var(--ease);
+    }
+
+    #maomao-guide.on {
+      opacity: 1;
+      transform: none;
+    }
+
+    #maomao-guide img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: saturate(.9) drop-shadow(0 18px 25px rgba(45, 55, 45, .22));
+    }
+
+    #maomao-speech {
+      position: absolute;
+      right: 72%;
+      bottom: 54%;
+      width: clamp(175px, 19vw, 260px);
+      padding: 16px 18px;
+      color: var(--ink);
+      background: rgba(249, 245, 229, .92);
+      border: 1px solid rgba(49, 93, 80, .24);
+      box-shadow: 0 16px 45px rgba(44, 54, 45, .13);
+      font: italic 15px/1.5 Georgia, serif;
+    }
+
+    #maomao-speech::after {
+      content: "";
+      position: absolute;
+      right: -12px;
+      bottom: 20px;
+      width: 22px;
+      height: 22px;
+      border-top: 1px solid rgba(49, 93, 80, .24);
+      border-right: 1px solid rgba(49, 93, 80, .24);
+      background: rgba(249, 245, 229, .92);
+      transform: rotate(45deg);
+    }
+
+    #maomao-speech small {
+      display: block;
+      margin-top: 8px;
+      color: var(--cinnabar);
+      font: 650 8px/1.2 ui-sans-serif, system-ui;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    #detail-panel {
+      position: fixed;
+      z-index: 52;
+      right: var(--pad);
+      top: calc(var(--nav-h) + 24px);
+      width: min(385px, calc(100vw - 40px));
+      padding: 24px;
+      background: rgba(249, 246, 231, .96);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 30px 80px rgba(48, 52, 40, .2);
+      transform: translate3d(calc(100% + 80px), 0, 0);
+      transition: transform .65s var(--ease);
+    }
+
+    #detail-panel.open {
+      transform: none;
+    }
+
+    #detail-panel .close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    #detail-panel .seal-char {
+      color: var(--cinnabar);
+      font: 400 42px/1 Georgia, serif;
+    }
+
+    #detail-panel h3 {
+      margin: 8px 0 12px;
+      font: 500 28px/1.08 Georgia, serif;
+    }
+
+    #detail-panel p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 13px;
+    }
+
+    #story {
+      position: relative;
+      z-index: 10;
+    }
+
+    .chapter {
+      position: relative;
+      min-height: var(--chapter-height, 150svh);
+      padding: calc(var(--nav-h) + 28px) var(--pad) 15vh;
+    }
+
+    .chapter::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: var(--scrim-opacity, 1);
+      background: radial-gradient(ellipse 48% 48% at var(--scrim-x, 20%) 44%, rgba(247, 243, 226, .84), rgba(247, 243, 226, .42) 55%, transparent 100%);
+    }
+
+    .chapter.hero {
+      --chapter-height: 135svh;
+      --scrim-x: 17%;
+    }
+
+    .chapter.education {
+      --chapter-height: 165svh;
+      --scrim-x: 20%;
+    }
+
+    .chapter.experience {
+      --chapter-height: 175svh;
+      --scrim-x: 80%;
+    }
+
+    .chapter.research {
+      --chapter-height: 160svh;
+      --scrim-x: 18%;
+    }
+
+    .chapter.projects {
+      --chapter-height: 210svh;
+      --scrim-x: 76%;
+    }
+
+    .chapter.contact {
+      --chapter-height: 145svh;
+      --scrim-x: 22%;
+    }
+
+    .chapter-copy {
+      position: sticky;
+      top: clamp(130px, 19vh, 190px);
+      width: min(540px, 45vw);
+    }
+
+    .chapter.right .chapter-copy {
+      margin-left: auto;
+      margin-right: clamp(30px, 6vw, 100px);
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 20px;
+      color: var(--jade);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 30px;
+      height: 1px;
+      background: var(--cinnabar);
+    }
+
+    .display {
+      margin: 0;
+      max-width: 12ch;
+      font: 500 clamp(48px, 7vw, 104px)/.92 Georgia, "Times New Roman", "Songti SC", serif;
+      letter-spacing: -.055em;
+      text-wrap: balance;
+    }
+
+    .display .accent {
+      color: var(--cinnabar);
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .hero .chapter-copy {
+      width: min(720px, 55vw);
+    }
+
+    .hero .display {
+      font-size: clamp(58px, 7vw, 106px);
+      max-width: 12ch;
+    }
+
+    .education .display,
+    .experience .display,
+    .research .display,
+    .projects .display,
+    .contact .display {
+      font-size: clamp(48px, 5.85vw, 88px);
+    }
+
+    .lede {
+      max-width: 46ch;
+      margin: 25px 0 0;
+      color: var(--ink-soft);
+      font: 400 clamp(15px, 1.3vw, 19px)/1.72 Georgia, serif;
+    }
+
+    .proof-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      margin-top: 30px;
+    }
+
+    .proof {
+      min-width: 110px;
+      padding-top: 11px;
+      border-top: 1px solid var(--line-strong);
+    }
+
+    .proof b {
+      display: block;
+      color: var(--cinnabar);
+      font: 500 29px/1 Georgia, serif;
+    }
+
+    .proof span {
+      display: block;
+      margin-top: 6px;
+      color: var(--ink-soft);
+      font-size: 9px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .scroll-cue {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 36px;
+      color: var(--ink-soft);
+      font-size: 9px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .scroll-cue i {
+      position: relative;
+      width: 64px;
+      height: 1px;
+      overflow: hidden;
+      background: var(--line);
+    }
+
+    .scroll-cue i::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--cinnabar);
+      animation: cue 2.4s var(--ease) infinite;
+      transform-origin: left;
+    }
+
+    @keyframes cue {
+      0% {
+        transform: scaleX(0);
+      }
+
+      48% {
+        transform: scaleX(1);
+      }
+
+      100% {
+        transform: translateX(110%);
+      }
+    }
+
+    .chapter-mark {
+      position: absolute;
+      right: clamp(50px, 8vw, 130px);
+      top: 18vh;
+      color: rgba(166, 47, 45, .1);
+      font: 400 clamp(160px, 26vw, 390px)/.8 Georgia, "Songti SC", serif;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .right .chapter-mark {
+      right: auto;
+      left: 2vw;
+    }
+
+    .timeline {
+      margin-top: 34px;
+      border-left: 1px solid var(--line-strong);
+    }
+
+    .timeline article {
+      position: relative;
+      padding: 0 0 26px 25px;
+    }
+
+    .timeline article::before {
+      content: "";
+      position: absolute;
+      left: -5px;
+      top: 5px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--paper);
+      border: 2px solid var(--cinnabar);
+    }
+
+    .timeline time {
+      color: var(--cinnabar);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .18em;
+    }
+
+    .timeline h3 {
+      margin: 5px 0 4px;
+      font: 500 20px/1.15 Georgia, serif;
+    }
+
+    .timeline p {
+      max-width: 48ch;
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .skill-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 24px;
+    }
+
+    .skill-strip span {
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      background: rgba(250, 247, 232, .58);
+      color: var(--jade);
+      font-size: 9px;
+      font-weight: 650;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      margin-top: 30px;
+      background: var(--line);
+      border: 1px solid var(--line);
+    }
+
+    .method-grid article {
+      min-height: 96px;
+      padding: 13px 16px;
+      background: rgba(249, 246, 230, .83);
+    }
+
+    .method-grid b {
+      color: var(--cinnabar);
+      font: 500 25px/1 Georgia, serif;
+    }
+
+    .method-grid h3 {
+      margin: 10px 0 5px;
+      font: 600 13px/1.2 ui-sans-serif, system-ui;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .method-grid p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .project-stack {
+      display: grid;
+      gap: 10px;
+      margin-top: 30px;
+    }
+
+    .project-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 54px 1fr auto;
+      gap: 16px;
+      align-items: center;
+      min-height: 102px;
+      padding: 17px 18px;
+      border: 1px solid var(--line);
+      background: rgba(248, 245, 229, .86);
+      cursor: pointer;
+      text-align: left;
+      transition: transform .45s var(--ease), border-color .35s, background .35s;
+    }
+
+    .project-card:hover,
+    .project-card:focus-visible,
+    .project-card[aria-expanded="true"] {
+      transform: translate3d(-8px, 0, 0);
+      border-color: var(--cinnabar);
+      background: rgba(252, 249, 236, .97);
+    }
+
+    .project-seal {
+      display: grid;
+      place-items: center;
+      width: 54px;
+      aspect-ratio: 1;
+      color: #fff7df;
+      background: var(--cinnabar);
+      border: 4px double rgba(255, 247, 223, .7);
+      font: 500 27px/1 Georgia, "Songti SC", serif;
+    }
+
+    .project-card small {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--jade);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    .project-card strong {
+      display: block;
+      font: 500 21px/1.15 Georgia, serif;
+    }
+
+    .project-card em {
+      color: var(--ink-soft);
+      font-size: 11px;
+      font-style: normal;
+    }
+
+    .project-card .arrow {
+      color: var(--cinnabar);
+      font-size: 24px;
+      transition: transform .35s var(--ease);
+    }
+
+    .project-card:hover .arrow {
+      transform: translateX(4px);
+    }
+
+    .contact-card {
+      margin-top: 30px;
+      padding: 25px;
+      border: 1px solid var(--line-strong);
+      background: rgba(248, 244, 227, .88);
+    }
+
+    .contact-card p {
+      margin: 0 0 18px;
+      color: var(--ink-soft);
+      font-size: 13px;
+    }
+
+    .contact-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .contact-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 46px;
+      padding: 0 16px;
+      border: 1px solid var(--jade);
+      background: var(--jade);
+      color: #fffaf0;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      transition: background .3s, color .3s, transform .3s;
+    }
+
+    .contact-links a.alt {
+      background: transparent;
+      color: var(--jade);
+    }
+
+    .contact-links a:hover {
+      transform: translateY(-3px);
+      background: var(--cinnabar);
+      border-color: var(--cinnabar);
+      color: #fff;
+    }
+
+    .colophon {
+      position: absolute;
+      left: var(--pad);
+      right: var(--pad);
+      bottom: 26px;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-size: 9px;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+
+    #debug-panel {
+      position: fixed;
+      z-index: 90;
+      left: 12px;
+      top: 92px;
+      display: none;
+      padding: 10px 12px;
+      background: rgba(15, 25, 22, .88);
+      color: #eaf6eb;
+      font: 11px/1.5 ui-monospace, monospace;
+      pointer-events: none;
+      white-space: pre;
+    }
+
+    .debug #debug-panel {
+      display: block;
+    }
+
+    @media (max-width: 900px) {
+      :root {
+        --nav-h: 68px;
+      }
+
+      .navlinks {
+        display: none;
+      }
+
+      .availability {
+        margin-left: auto;
+      }
+
+      .chapter-copy,
+      .chapter.right .chapter-copy {
+        width: min(520px, 72vw);
+        margin-left: 0;
+        margin-right: 0;
+      }
+
+      .chapter::before {
+        background: radial-gradient(ellipse 70% 45% at 22% 42%, rgba(247, 243, 226, .94), rgba(247, 243, 226, .58) 60%, transparent 100%);
+      }
+
+      .chapter.right::before {
+        background: radial-gradient(ellipse 72% 45% at 78% 42%, rgba(247, 243, 226, .94), rgba(247, 243, 226, .58) 60%, transparent 100%);
+      }
+
+      #maomao-guide {
+        width: 145px;
+        right: 38px;
+      }
+
+      #maomao-speech {
+        width: 185px;
+        right: 68%;
+        font-size: 13px;
+      }
+
+      #chapter-readout {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --pad: 20px;
+        --nav-h: 62px;
+      }
+
+      .brand-copy small,
+      .availability span {
+        display: none;
+      }
+
+      .brand-copy b {
+        font-size: 10px;
+      }
+
+      .brand svg {
+        width: 34px;
+        height: 34px;
+      }
+
+      .topbar {
+        gap: 12px;
+      }
+
+      .chapter {
+        padding-top: calc(var(--nav-h) + 38px);
+        --chapter-height: 155svh !important;
+      }
+
+      .chapter.hero {
+        --chapter-height: 135svh !important;
+      }
+
+      .chapter.projects {
+        --chapter-height: 205svh !important;
+      }
+
+      .chapter-copy,
+      .chapter.right .chapter-copy {
+        top: 15vh;
+        width: calc(100vw - 62px);
+      }
+
+      .display {
+        font-size: clamp(46px, 15vw, 68px);
+      }
+
+      .hero .display {
+        font-size: clamp(57px, 18vw, 78px);
+      }
+
+      .lede {
+        max-width: 36ch;
+        font-size: 15px;
+      }
+
+      .proof-row {
+        gap: 12px;
+      }
+
+      .hero .proof-row {
+        display: none;
+      }
+
+      .proof {
+        min-width: 92px;
+      }
+
+      .timeline {
+        max-height: 42vh;
+        overflow: auto;
+        padding-right: 8px;
+      }
+
+      .method-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .method-grid article {
+        min-height: 105px;
+        padding: 13px;
+      }
+
+      .method-grid p {
+        display: none;
+      }
+
+      .project-card {
+        grid-template-columns: 44px 1fr;
+        min-height: 86px;
+        padding: 12px;
+      }
+
+      .project-seal {
+        width: 44px;
+        font-size: 22px;
+      }
+
+      .project-card em,
+      .project-card .arrow {
+        display: none;
+      }
+
+      #chapter-rail {
+        right: 8px;
+      }
+
+      #chapter-rail button {
+        width: 22px;
+      }
+
+      #chapter-readout {
+        left: 20px;
+        bottom: 15px;
+      }
+
+      #maomao-guide {
+        width: 118px;
+        right: 28px;
+      }
+
+      #maomao-speech {
+        right: 61%;
+        bottom: 60%;
+        width: 164px;
+        padding: 12px;
+        font-size: 12px;
+      }
+
+      .branch {
+        width: 60vw;
+        height: 50vw;
+      }
+
+      .chapter-mark {
+        top: 14vh;
+        right: 9vw;
+        font-size: 48vw;
+      }
+
+      .right .chapter-mark {
+        left: -5vw;
+      }
+
+      .colophon {
+        font-size: 8px;
+      }
+
+      .colophon span:last-child {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+
+      .chapter-copy {
+        transform: none !important;
+        opacity: 1 !important;
+      }
+
+      .branch {
+        filter: none;
+        transition: none;
+      }
+
+      #maomao-guide {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body class="is-loading">
+  <div id="preloader" role="status" aria-live="polite">
+    <div class="pre-inner">
+      <svg class="pre-seal" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect x="5" y="5" width="54" height="54" rx="3" stroke="currentColor" stroke-width="2" />
+        <path d="M15 41h34M18 34h28M23 27h18M27 19h10M19 48h26" stroke="currentColor" stroke-width="2" />
+        <circle cx="32" cy="14" r="3" fill="currentColor" />
+      </svg>
+      <p class="pre-kicker">Opening the imperial archive</p>
+      <h2 class="pre-title">The Palace of Signals</h2>
+      <div class="pre-track"><i id="pre-fill"></i></div>
+      <div class="pre-meta"><span id="pre-label">Reading the court map</span><b><span id="pre-pct">0</span>%</b></div>
+    </div>
+  </div>
+
+  <canvas id="world-canvas" aria-hidden="true"></canvas>
+  <div id="fallback-world" role="img"
+    aria-label="A sunlit Chinese imperial palace beside a pale stone bridge and water channel."></div>
+  <div id="paper-wash"></div>
+  <div id="cloud-frame"></div>
+  <div id="grain"></div>
+  <div id="progress-track" aria-hidden="true">
+    <div id="progress-fill"></div>
+  </div>
+
+  <div id="near-plane" aria-hidden="true">
+    <div class="branch one" data-branch="3">
+      <svg viewBox="0 0 500 390">
+        <path d="M530 25C400 58 350 96 265 175S110 245-22 286" fill="none" stroke="#365b4d" stroke-width="10"
+          stroke-linecap="round" />
+        <path d="M340 108c18-42 29-60 51-86M271 168c-1-43-13-69-25-92M178 220c-19-38-38-52-68-70" fill="none"
+          stroke="#365b4d" stroke-width="5" />
+        <g fill="#db8f99" stroke="#b75b66" stroke-width="2">
+          <path d="M385 38c-18-31-42-9-26 12-28-6-31 20-6 23-15 24 12 37 23 12 21 19 40-7 19-23 31-16 8-43-10-24z" />
+          <path d="M249 87c-18-31-42-9-26 12-28-6-31 20-6 23-15 24 12 37 23 12 21 19 40-7 19-23 31-16 8-43-10-24z" />
+          <path d="M106 157c-18-31-42-9-26 12-28-6-31 20-6 23-15 24 12 37 23 12 21 19 40-7 19-23 31-16 8-43-10-24z" />
+          <path d="M301 149c-13-22-29-6-18 9-20-4-22 14-4 16-11 17 8 26 16 8 15 14 28-5 13-16 22-12 6-30-7-17z" />
+        </g>
+      </svg>
+    </div>
+    <div class="branch two" data-branch="4">
+      <svg viewBox="0 0 500 390">
+        <path d="M530 25C400 58 350 96 265 175S110 245-22 286" fill="none" stroke="#365b4d" stroke-width="10"
+          stroke-linecap="round" />
+        <g fill="#e5a0a9" stroke="#b75b66" stroke-width="2">
+          <circle cx="385" cy="40" r="22" />
+          <circle cx="246" cy="101" r="19" />
+          <circle cx="105" cy="168" r="25" />
+          <circle cx="304" cy="152" r="13" />
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#threshold" aria-label="Lian Zhou — return to entrance">
+      <svg viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <rect x="3" y="3" width="38" height="38" rx="3" fill="#a62f2d" />
+        <path d="M10 27h24M13 22h18M17 17h10M12 32h20" stroke="#fff4da" stroke-width="1.7" />
+        <circle cx="22" cy="12" r="2.4" fill="#dcb85f" />
+      </svg>
+      <span class="brand-copy"><b>LIAN ZHOU</b><small>Cybersecurity portfolio · placeholder profile</small></span>
+    </a>
+    <nav class="navlinks" aria-label="Primary navigation">
+      <a href="#education">Education</a>
+      <a href="#experience">Experience</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="availability"><i></i><span>Open to opportunities</span></div>
+  </header>
+
+  <nav id="chapter-rail" aria-label="Story chapters"></nav>
+  <div id="chapter-readout" aria-live="polite"><b>00</b><span>Meridian Gate</span></div>
+
+  <aside id="maomao-guide" aria-label="Maomao guide">
+    <div id="maomao-speech">A quiet system reveals itself to anyone patient enough to observe.<small>Maomao's field
+        note</small></div>
+    <img src="Maomao-cutout.png" alt="Maomao from The Apothecary Diaries, seated in green robes" width="1240"
+      height="1268">
+  </aside>
+
+  <aside id="detail-panel" aria-live="polite" aria-hidden="true">
+    <button class="close" aria-label="Close project details">×</button>
+    <span class="seal-char" id="detail-seal">印</span>
+    <h3 id="detail-title">Project title</h3>
+    <p id="detail-copy">Project details.</p>
+  </aside>
+
+  <main id="story">
+    <section class="chapter hero" id="threshold" data-cam="0" aria-labelledby="title-threshold">
+      <div class="chapter-mark" aria-hidden="true">門</div>
+      <div class="chapter-copy">
+        <p class="eyebrow">Chapter 00 · Meridian Gate</p>
+        <h1 class="display" id="title-threshold">Guard the realm.<br><span class="accent">Read the signs.</span></h1>
+        <p class="lede">A cybersecurity portfolio told as a journey through a sunlit imperial archive—where patient
+          observation, precise defense, and calm response protect every court within.</p>
+        <div class="proof-row" aria-label="Career highlights">
+          <div class="proof"><b>4+</b><span>Years learning</span></div>
+          <div class="proof"><b>12</b><span>Labs completed</span></div>
+          <div class="proof"><b>03</b><span>Featured builds</span></div>
+        </div>
+        <div class="scroll-cue"><i></i><span>Enter the archive</span></div>
+      </div>
+    </section>
+
+    <section class="chapter education" id="education" data-cam="1" aria-labelledby="title-education">
+      <div class="chapter-mark" aria-hidden="true">学</div>
+      <div class="chapter-copy">
+        <p class="eyebrow">Chapter 01 · The Academy Court</p>
+        <h2 class="display" id="title-education">First, learn <span class="accent">every remedy.</span></h2>
+        <p class="lede">Formal study built the foundation: networks, operating systems, secure coding, digital
+          forensics, and the discipline to test every assumption.</p>
+        <div class="timeline" aria-label="Education timeline">
+          <article><time>2020 — 2024</time>
+            <h3>B.S. in Cybersecurity</h3>
+            <p>Placeholder University · Honors track with a concentration in digital forensics and cloud infrastructure.
+            </p>
+          </article>
+          <article><time>2023</time>
+            <h3>Collegiate Cyber Defense Lab</h3>
+            <p>Led a five-person blue-team rotation through detection engineering, triage, containment, and evidence
+              preservation.</p>
+          </article>
+          <article><time>2024 — PRESENT</time>
+            <h3>Continuous Practice</h3>
+            <p>Security+, AWS fundamentals, Splunk labs, and weekly packet-analysis challenges.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter experience right" id="experience" data-cam="2" aria-labelledby="title-experience">
+      <div class="chapter-mark" aria-hidden="true">守</div>
+      <div class="chapter-copy">
+        <p class="eyebrow">Chapter 02 · Hall of Vigilance</p>
+        <h2 class="display" id="title-experience">Turn knowledge into <span class="accent">watchfulness.</span></h2>
+        <p class="lede">In the operations court, telemetry becomes evidence. The work is equal parts curiosity,
+          repeatable process, and clear communication under pressure.</p>
+        <div class="proof-row">
+          <div class="proof"><b>38%</b><span>Less alert noise</span></div>
+          <div class="proof"><b>14m</b><span>Median triage</span></div>
+          <div class="proof"><b>24/7</b><span>Coverage mindset</span></div>
+        </div>
+        <div class="skill-strip" aria-label="Security skills">
+          <span>SIEM</span><span>EDR</span><span>Threat hunting</span><span>Python</span><span>MITRE
+            ATT&amp;CK</span><span>Incident response</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter research" id="research" data-cam="3" aria-labelledby="title-research">
+      <div class="chapter-mark" aria-hidden="true">察</div>
+      <div class="chapter-copy">
+        <p class="eyebrow">Chapter 03 · The Apothecary Garden</p>
+        <h2 class="display" id="title-research">Treat anomalies like <span class="accent">rare poisons.</span></h2>
+        <p class="lede">Observe the symptom. Isolate the signal. Test the theory. Preserve the lesson. Investigation
+          improves when every conclusion earns its evidence.</p>
+        <div class="method-grid" aria-label="Investigation method">
+          <article><b>01</b>
+            <h3>Observe</h3>
+            <p>Collect the smallest reliable facts before choosing a story.</p>
+          </article>
+          <article><b>02</b>
+            <h3>Correlate</h3>
+            <p>Join identity, host, network, and cloud traces into one timeline.</p>
+          </article>
+          <article><b>03</b>
+            <h3>Contain</h3>
+            <p>Reduce exposure without destroying the evidence needed next.</p>
+          </article>
+          <article><b>04</b>
+            <h3>Immunize</h3>
+            <p>Convert each incident into detection, automation, and shared memory.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter projects right" id="projects" data-cam="4" aria-labelledby="title-projects">
+      <div class="chapter-mark" aria-hidden="true">印</div>
+      <div class="chapter-copy">
+        <p class="eyebrow">Chapter 04 · The Project Seals</p>
+        <h2 class="display" id="title-projects">Proof, pressed into <span class="accent">practice.</span></h2>
+        <p class="lede">Three working studies translate security principles into tools. Select a seal to inspect the
+          corresponding artifact in the palace.</p>
+        <div class="project-stack">
+          <button class="project-card" data-project="0" aria-expanded="false" aria-controls="detail-panel">
+            <span class="project-seal">J</span><span><small>Detection engineering</small><strong>Jade
+                Sentinel</strong><em>Python · Sigma · Splunk</em></span><span class="arrow">→</span>
+          </button>
+          <button class="project-card" data-project="1" aria-expanded="false" aria-controls="detail-panel">
+            <span class="project-seal">V</span><span><small>Zero-trust lab</small><strong>Vermilion
+                Gate</strong><em>Terraform · AWS · OPA</em></span><span class="arrow">→</span>
+          </button>
+          <button class="project-card" data-project="2" aria-expanded="false" aria-controls="detail-panel">
+            <span class="project-seal">L</span><span><small>Cloud posture</small><strong>Lotus
+                Ledger</strong><em>TypeScript · GraphQL · CSPM</em></span><span class="arrow">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter contact" id="contact" data-cam="5" aria-labelledby="title-contact">
+      <div class="chapter-mark" aria-hidden="true">启</div>
+      <div class="chapter-copy">
+        <p class="eyebrow">Chapter 05 · Above the Golden Roof</p>
+        <h2 class="display" id="title-contact">The next gate is <span class="accent">open.</span></h2>
+        <p class="lede">Seeking security engineering, detection, or incident-response work with a team that values
+          useful systems, careful reasoning, and humane communication.</p>
+        <div class="contact-card">
+          <p>This portfolio uses placeholder identity, dates, metrics, and links. Replace them with your friend’s real
+            details when ready.</p>
+          <div class="contact-links">
+            <a href="mailto:hello@example.com">Send a missive <span>↗</span></a>
+            <a class="alt" href="#projects">Revisit projects <span>↑</span></a>
+          </div>
+        </div>
+      </div>
+      <footer class="colophon"><span>Unofficial fan-inspired portfolio concept · 2026</span><span>Three.js palace · GSAP
+          scroll direction · Native semantic story</span></footer>
+    </section>
+  </main>
+
+  <pre id="debug-panel" aria-hidden="true"></pre>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const damp = (current, target, lambda, dt) => lerp(current, target, 1 - Math.exp(-lambda * dt));
+      const smoothstep = (a, b, value) => {
+        const t = clamp((value - a) / Math.max(.0001, b - a), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+
+      const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+      const coarsePointer = matchMedia("(pointer: coarse)");
+      const params = new URLSearchParams(location.search);
+      const DEBUG = params.has("debug");
+      if (DEBUG) document.documentElement.classList.add("debug");
+
+      const CHAPTERS = [
+        {
+          id: "threshold", name: "Meridian Gate", scrollWeight: 1.2,
+          beat: "Enter a guarded imperial archive.", landmark: "meridian-gate",
+          camera: { p: [0, 8.5, 52], t: [0, 6.1, -18], fov: 40, mobile: { p: [0, 11.2, 64], t: [0, 6.6, -18], fov: 49 } },
+          world: { fog: .0065, key: 2.55, petals: .25, seal: 0, sky: 0xbcdde2 },
+          guide: "A quiet system reveals itself to anyone patient enough to observe."
+        },
+        {
+          id: "education", name: "Academy Court", scrollWeight: 1.5,
+          beat: "Foundations become a disciplined practice.", landmark: "academy-wing",
+          camera: { p: [-13.5, 4.6, 11.8], t: [-7, 4.1, -21], fov: 43, mobile: { p: [-9.5, 7.8, 20], t: [-6, 4.6, -21], fov: 50 } },
+          world: { fog: .0078, key: 2.35, petals: .38, seal: 0, sky: 0xc8e2df },
+          guide: "Every antidote begins as a list of ingredients. Foundations matter."
+        },
+        {
+          id: "experience", name: "Hall of Vigilance", scrollWeight: 1.65,
+          beat: "Operations turn telemetry into decisions.", landmark: "operations-court",
+          camera: { p: [12.2, 3.8, 1.5], t: [1.8, 5.6, -30], fov: 42, mobile: { p: [8.4, 8.1, 8], t: [1, 5.8, -30], fov: 50 } },
+          world: { fog: .009, key: 2.15, petals: .28, seal: .2, sky: 0xb8d8d5 },
+          guide: "Noise is not danger. Find the signal that changes the diagnosis."
+        },
+        {
+          id: "research", name: "Apothecary Garden", scrollWeight: 1.5,
+          beat: "Investigation follows evidence through the garden.", landmark: "lotus-pavilion",
+          camera: { p: [-14.2, 5.2, -14], t: [7.5, 3.8, -27], fov: 45, mobile: { p: [-10.5, 8.6, -8], t: [5, 4.2, -28], fov: 52 } },
+          world: { fog: .0105, key: 1.95, petals: .72, seal: .45, sky: 0xd3e2d8 },
+          guide: "Test the obvious explanation twice. Elegant stories can still be wrong."
+        },
+        {
+          id: "projects", name: "Project Seals", scrollWeight: 1.9,
+          beat: "Working systems become inspectable proof.", landmark: "main-audience-hall",
+          camera: { p: [8.5, 4.3, -25], t: [0, 7.2, -43], fov: 39, mobile: { p: [6.8, 9.4, -18], t: [0, 7, -43], fov: 48 } },
+          world: { fog: .0085, key: 2.3, petals: .6, seal: 1, sky: 0xc2ddd5 },
+          guide: "A project is a claim with evidence attached. Open a seal and inspect it."
+        },
+        {
+          id: "contact", name: "Golden Roof", scrollWeight: 1.35,
+          beat: "The route rises into an open horizon.", landmark: "golden-roofline",
+          camera: { p: [0, 24, -5], t: [0, 6, -44], fov: 52, mobile: { p: [0, 28, 1], t: [0, 7, -44], fov: 58 } },
+          world: { fog: .006, key: 2.8, petals: .2, seal: .35, sky: 0xe3d7bd },
+          guide: "The final diagnosis is simple: this path should lead to a conversation."
+        }
+      ];
+
+      const PROJECTS = [
+        { seal: "J", title: "Jade Sentinel", copy: "A streaming detection lab that normalizes endpoint and identity events, applies Sigma-inspired rules, and explains every alert through a reproducible evidence trail. Placeholder outcome: 38% less noisy triage." },
+        { seal: "V", title: "Vermilion Gate", copy: "An infrastructure-as-code zero-trust sandbox with short-lived access, policy checks, segmented workloads, and attack-path tests built into CI. Placeholder outcome: risky paths surfaced before deployment." },
+        { seal: "L", title: "Lotus Ledger", copy: "A lightweight cloud posture explorer that maps misconfigurations to owners, business context, and prioritized remediation. Placeholder outcome: one view from exposed resource to accountable fix." }
+      ];
+
+      const dom = {
+        canvas: $("#world-canvas"), preloader: $("#preloader"), preFill: $("#pre-fill"),
+        prePct: $("#pre-pct"), preLabel: $("#pre-label"), topbar: $("#topbar"),
+        rail: $("#chapter-rail"), readout: $("#chapter-readout"), guide: $("#maomao-guide"),
+        speech: $("#maomao-speech"), detail: $("#detail-panel"), debug: $("#debug-panel")
+      };
+
+      const sections = $$("[data-cam]");
+      let anchors = [];
+      let activeChapter = -1;
+      let lastScroll = scrollY;
+      let hidden = false;
+      let resizeWidth = innerWidth;
+      const rig = { exact: 0, smooth: 0, direction: 1, mouseX: 0, mouseY: 0, px: 0, py: 0 };
+
+      function measureAnchors() {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+        anchors = sections.map((section, index) => {
+          if (index === 0) return 0;
+          if (index === sections.length - 1) return maxScroll;
+          return clamp(section.offsetTop + section.offsetHeight * .5 - innerHeight * .5, 0, maxScroll);
+        });
+        for (let i = 1; i < anchors.length; i++) anchors[i] = Math.max(anchors[i], anchors[i - 1] + 1);
+      }
+
+      function progressFor(y) {
+        if (!anchors.length) measureAnchors();
+        if (y <= anchors[0]) return 0;
+        for (let i = 0; i < anchors.length - 1; i++) {
+          if (y <= anchors[i + 1]) return i + clamp((y - anchors[i]) / Math.max(1, anchors[i + 1] - anchors[i]), 0, 1);
+        }
+        return anchors.length - 1;
+      }
+
+      function scrollYForProgress(progress) {
+        const last = anchors.length - 1;
+        const index = clamp(Math.floor(progress), 0, last);
+        const next = Math.min(last, index + 1);
+        return next === index ? anchors[index] : lerp(anchors[index], anchors[next], clamp(progress - index, 0, 1));
+      }
+
+      function nearestChapter(exact) { return clamp(Math.round(exact), 0, CHAPTERS.length - 1); }
+
+      function updateChapterUI(index) {
+        if (index === activeChapter) return;
+        activeChapter = index;
+        const chapter = CHAPTERS[index];
+        $$("#chapter-rail button").forEach((button, i) => {
+          button.classList.toggle("on", i === index);
+          if (i === index) button.setAttribute("aria-current", "step"); else button.removeAttribute("aria-current");
+        });
+        $$(".navlinks a").forEach(link => link.setAttribute("aria-current", String(link.hash === "#" + chapter.id)));
+        $("b", dom.readout).textContent = String(index).padStart(2, "0");
+        $("span", dom.readout).textContent = chapter.name;
+        dom.speech.firstChild.nodeValue = chapter.guide;
+        dom.guide.classList.toggle("on", index === 3);
+        $$("[data-branch]").forEach(branch => branch.classList.toggle("is-visible", Number(branch.dataset.branch) === index));
+        if (index !== 4) closeDetail();
+      }
+
+      CHAPTERS.forEach((chapter, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.setAttribute("aria-label", `Go to chapter ${index}: ${chapter.name}`);
+        button.title = chapter.name;
+        button.addEventListener("click", () => scrollTo({ top: anchors[index], behavior: reduceMotion.matches ? "auto" : "smooth" }));
+        dom.rail.appendChild(button);
+      });
+
+      function openDetail(index, source = "dom") {
+        const project = PROJECTS[index];
+        if (!project) return;
+        $("#detail-seal").textContent = project.seal;
+        $("#detail-title").textContent = project.title;
+        $("#detail-copy").textContent = project.copy;
+        dom.detail.classList.add("open");
+        dom.detail.setAttribute("aria-hidden", "false");
+        $$(".project-card").forEach((card, i) => card.setAttribute("aria-expanded", String(i === index)));
+        setSealState(index, "active");
+        if (source === "dom") setTimeout(() => $(".close", dom.detail).focus({ preventScroll: true }), 120);
+      }
+
+      function closeDetail() {
+        dom.detail.classList.remove("open");
+        dom.detail.setAttribute("aria-hidden", "true");
+        $$(".project-card").forEach(card => card.setAttribute("aria-expanded", "false"));
+        if (WORLD.seals) WORLD.seals.forEach(item => item.state = "idle");
+        hoveredSeal = -1;
+      }
+
+      $$(".project-card").forEach((card, index) => card.addEventListener("click", () => openDetail(index)));
+      $(".close", dom.detail).addEventListener("click", closeDetail);
+      addEventListener("keydown", event => { if (event.key === "Escape") closeDetail(); });
+
+      function wireGsap() {
+        if (!window.gsap || !window.ScrollTrigger) return;
+        gsap.registerPlugin(ScrollTrigger);
+        const scrub = reduceMotion.matches ? false : .75;
+        gsap.to("#progress-fill", { scaleY: 1, ease: "none", scrollTrigger: { trigger: "#story", start: "top top", end: "bottom bottom", scrub: reduceMotion.matches ? false : .2 } });
+
+        sections.forEach((section, index) => {
+          const copy = $(".chapter-copy", section);
+          if (!copy) return;
+          const pieces = $$(".eyebrow, .display, .lede, .proof-row, .timeline, .skill-strip, .method-grid, .project-stack, .contact-card", copy);
+          if (!reduceMotion.matches) {
+            if (index === 0) {
+              gsap.fromTo(pieces, { y: 34, opacity: 0 }, { y: 0, opacity: 1, stagger: .08, duration: .9, delay: .25, ease: "power3.out" });
+              return;
+            }
+            gsap.fromTo(pieces, { y: 42, opacity: 0 }, {
+              y: 0, opacity: 1, stagger: .06, ease: "power2.out",
+              scrollTrigger: { trigger: section, start: "top 78%", end: "top 34%", scrub }
+            });
+            gsap.to(copy, { y: -22, opacity: .18, ease: "none", scrollTrigger: { trigger: section, start: "bottom 62%", end: "bottom 18%", scrub } });
+          }
+        });
+
+        gsap.to("#paper-wash", { opacity: .48, ease: "none", scrollTrigger: { trigger: "#experience", endTrigger: "#projects", start: "top bottom", end: "bottom bottom", scrub: 1.1 } });
+        ScrollTrigger.addEventListener("refresh", measureAnchors);
+        requestAnimationFrame(() => ScrollTrigger.refresh());
+      }
+
+      const WORLD = {
+        root: null, environment: null, architecture: null, chapterSets: null, interactives: null,
+        atmosphere: null, materials: {}, seals: [], petals: null, clouds: [], lanterns: [],
+        water: null, key: null, sunDisc: null, textureSets: {}, textureAudit: {},
+        mountains: [], trees: [], foliageMaterials: []
+      };
+      const TEXTURE_MANIFEST = {
+        stone: { url: "assets/textures/palace-stone.webp", tileScale: 3.4, dataSize: 512, bumpContrast: 1.18, bumpScale: .075, roughBase: .79, roughLuma: .16, roughEdge: .42 },
+        lacquer: { url: "assets/textures/vermilion-lacquer.webp", tileScale: 1.7, dataSize: 384, bumpContrast: .72, bumpScale: .026, roughBase: .46, roughLuma: .12, roughEdge: .24 },
+        roof: { url: "assets/textures/roof-gold.webp", tileScale: 3.2, dataSize: 512, bumpContrast: 1.34, bumpScale: .13, roughBase: .36, roughLuma: .18, roughEdge: .48 },
+        mountain: { url: "assets/textures/mountain-limestone.webp", tileScale: 7.5, repeat: [2, 3], dataSize: 512, bumpContrast: 1.42, bumpScale: .34, roughBase: .84, roughLuma: .12, roughEdge: .5 }
+      };
+      let renderer, scene, camera, curveP, curveT, animationFrame = 0, lastTime = 0, runtime = 0;
+      let quality = innerWidth < 700 ? { dpr: 1.25, shadows: 1024, petals: 170 } : { dpr: 1.65, shadows: 1536, petals: 340 };
+      let slowFrames = 0;
+      let raycaster = null;
+      let pointer = null;
+      let pointerDirty = false;
+      let hoveredSeal = -1;
+
+      function canvasTexture(size, painter, repeat = false) {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = size;
+        const context = canvas.getContext("2d");
+        painter(context, size);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.encoding = THREE.sRGBEncoding;
+        if (repeat) { texture.wrapS = texture.wrapT = THREE.RepeatWrapping; }
+        texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        return texture;
+      }
+
+      function speckleTexture(base, fleck, lines = false) {
+        return canvasTexture(256, (ctx, size) => {
+          ctx.fillStyle = base; ctx.fillRect(0, 0, size, size);
+          let seed = 911;
+          const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+          for (let i = 0; i < 2600; i++) {
+            const a = .025 + random() * .08;
+            ctx.fillStyle = fleck.replace("ALPHA", a.toFixed(3));
+            const r = random() * 1.5 + .25;
+            ctx.fillRect(random() * size, random() * size, r, r);
+          }
+          if (lines) {
+            ctx.strokeStyle = "rgba(85,54,26,.1)"; ctx.lineWidth = 1;
+            for (let i = 0; i < 16; i++) { ctx.beginPath(); ctx.moveTo(0, i * 16); ctx.lineTo(size, i * 16 + 3); ctx.stroke(); }
+          }
+        }, true);
+      }
+
+      function configureTexture(texture, dataMap = false) {
+        texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+        texture.anisotropy = Math.min(innerWidth < 700 ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
+        texture.generateMipmaps = true;
+        texture.minFilter = THREE.LinearMipmapLinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        texture.encoding = dataMap ? THREE.LinearEncoding : THREE.sRGBEncoding;
+        texture.needsUpdate = true;
+        return texture;
+      }
+
+      function deriveSurfaceMaps(image, spec) {
+        const size = Math.min(spec.dataSize, image.naturalWidth || image.width, image.naturalHeight || image.height);
+        const source = document.createElement("canvas"); source.width = source.height = size;
+        const sourceContext = source.getContext("2d", { willReadFrequently: true });
+        sourceContext.drawImage(image, 0, 0, size, size);
+        const sourceImage = sourceContext.getImageData(0, 0, size, size);
+        const pixels = sourceImage.data, count = size * size;
+        const luma = new Float32Array(count);
+        for (let i = 0; i < count; i++) {
+          const p = i * 4;
+          luma[i] = pixels[p] * .2126 + pixels[p + 1] * .7152 + pixels[p + 2] * .0722;
+        }
+
+        const bumpCanvas = document.createElement("canvas"), roughCanvas = document.createElement("canvas");
+        bumpCanvas.width = bumpCanvas.height = roughCanvas.width = roughCanvas.height = size;
+        const bumpContext = bumpCanvas.getContext("2d"), roughContext = roughCanvas.getContext("2d");
+        const bumpImage = bumpContext.createImageData(size, size), roughImage = roughContext.createImageData(size, size);
+        for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+          const i = y * size + x, p = i * 4;
+          const left = luma[y * size + (x + size - 1) % size];
+          const right = luma[y * size + (x + 1) % size];
+          const up = luma[((y + size - 1) % size) * size + x];
+          const down = luma[((y + 1) % size) * size + x];
+          const edge = Math.min(1, (Math.abs(right - left) + Math.abs(down - up)) / 70);
+          const bump = clamp(128 + (luma[i] - 128) * spec.bumpContrast, 0, 255);
+          const rough = clamp((spec.roughBase + (128 - luma[i]) / 255 * spec.roughLuma + edge * spec.roughEdge) * 255, 0, 255);
+          bumpImage.data[p] = bumpImage.data[p + 1] = bumpImage.data[p + 2] = bump; bumpImage.data[p + 3] = 255;
+          roughImage.data[p] = roughImage.data[p + 1] = roughImage.data[p + 2] = rough; roughImage.data[p + 3] = 255;
+        }
+        bumpContext.putImageData(bumpImage, 0, 0); roughContext.putImageData(roughImage, 0, 0);
+        return {
+          bump: configureTexture(new THREE.CanvasTexture(bumpCanvas), true),
+          roughness: configureTexture(new THREE.CanvasTexture(roughCanvas), true),
+          size
+        };
+      }
+
+      async function loadSurface(name, spec) {
+        const color = await new THREE.TextureLoader().loadAsync(spec.url);
+        configureTexture(color, false);
+        const derived = deriveSurfaceMaps(color.image, spec);
+        const repeat = spec.repeat || [1, 1];
+        color.repeat.set(...repeat); derived.bump.repeat.set(...repeat); derived.roughness.repeat.set(...repeat);
+        const set = { color, bump: derived.bump, roughness: derived.roughness, spec };
+        WORLD.textureSets[name] = set;
+        WORLD.textureAudit[name] = {
+          url: spec.url, sourceSize: [color.image.naturalWidth || color.image.width, color.image.naturalHeight || color.image.height],
+          derivedSize: derived.size, maps: ["baseColor", "bump", "roughness"], colorSpace: "sRGB / linear data maps",
+          wrapping: "repeat", repeat, seamTreatment: "four-way half-offset cross-fade + mirrored boundary finish", tileScale: spec.tileScale, anisotropy: color.anisotropy
+        };
+        return set;
+      }
+
+      function glowTexture(color = "255,205,110") {
+        return canvasTexture(128, (ctx, size) => {
+          const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+          gradient.addColorStop(0, `rgba(${color},.95)`);
+          gradient.addColorStop(.2, `rgba(${color},.4)`);
+          gradient.addColorStop(1, `rgba(${color},0)`);
+          ctx.fillStyle = gradient; ctx.fillRect(0, 0, size, size);
+        });
+      }
+
+      function cloudTexture() {
+        return canvasTexture(256, (ctx, size) => {
+          ctx.clearRect(0, 0, size, size);
+          const g = ctx.createRadialGradient(128, 130, 8, 128, 130, 108);
+          g.addColorStop(0, "rgba(255,255,246,.82)"); g.addColorStop(.55, "rgba(255,255,246,.36)"); g.addColorStop(1, "rgba(255,255,246,0)");
+          ctx.fillStyle = g;
+          [[72, 143, 65, 30], [125, 115, 78, 43], [179, 142, 62, 31], [139, 156, 105, 32]].forEach(p => { ctx.beginPath(); ctx.ellipse(...p, 0, 0, Math.PI * 2); ctx.fill(); });
+        });
+      }
+
+      function petalTexture() {
+        return canvasTexture(64, (ctx) => {
+          ctx.translate(32, 32); ctx.rotate(-.45);
+          const gradient = ctx.createLinearGradient(-14, -18, 14, 18);
+          gradient.addColorStop(0, "#fff1ee"); gradient.addColorStop(1, "#d9798a");
+          ctx.fillStyle = gradient; ctx.beginPath(); ctx.ellipse(0, 0, 11, 22, .15, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+
+      function barkTexture() {
+        return canvasTexture(256, (ctx, size) => {
+          ctx.fillStyle = "#5a3928"; ctx.fillRect(0, 0, size, size);
+          let state = 7813;
+          const random = () => (state = state * 16807 % 2147483647) / 2147483647;
+          for (let i = 0; i < 190; i++) {
+            const x = random() * size;
+            ctx.strokeStyle = `rgba(${28 + random() * 22},${17 + random() * 18},${11 + random() * 12},${.08 + random() * .18})`;
+            ctx.lineWidth = .3 + random() * 1.8; ctx.beginPath(); ctx.moveTo(x, -4);
+            for (let y = 0; y <= size + 8; y += 18) ctx.lineTo(x + Math.sin(y * .055 + i) * (1 + random() * 2.2), y);
+            ctx.stroke();
+          }
+          const wash = ctx.createLinearGradient(0, 0, size, 0);
+          wash.addColorStop(0, "rgba(255,215,150,.06)"); wash.addColorStop(.5, "rgba(255,255,255,0)"); wash.addColorStop(1, "rgba(24,12,8,.08)");
+          ctx.fillStyle = wash; ctx.fillRect(0, 0, size, size);
+        }, true);
+      }
+
+      function foliageMaterial(name, sway, blossom = false) {
+        const material = new THREE.MeshStandardMaterial({
+          name, color: 0xffffff, roughness: blossom ? .84 : .92, metalness: 0,
+          emissive: blossom ? 0x512f36 : 0x355544, emissiveIntensity: blossom ? .24 : .22,
+          side: THREE.DoubleSide, flatShading: true, vertexColors: true
+        });
+        material.onBeforeCompile = shader => {
+          shader.uniforms.uLeafTime = { value: 0 };
+          shader.vertexShader = `uniform float uLeafTime;\n${shader.vertexShader}`.replace("#include <begin_vertex>", `
+            #include <begin_vertex>
+            #ifdef USE_INSTANCING
+              float leafPhase = instanceMatrix[3].x * .31 + instanceMatrix[3].y * .19 + instanceMatrix[3].z * .27;
+              float leafWind = sin(uLeafTime * .78 + leafPhase) * ${sway.toFixed(4)};
+              transformed.x += leafWind * (.35 + position.y);
+              transformed.z += cos(uLeafTime * .61 + leafPhase) * ${(sway * .55).toFixed(4)} * (.35 + position.y);
+            #endif
+          `);
+          material.userData.shader = shader;
+        };
+        material.customProgramCacheKey = () => `${name}-${sway}`;
+        WORLD.foliageMaterials.push(material); return material;
+      }
+
+      async function initThree() {
+        if (params.get("nogl") === "1" || !window.THREE) throw new Error("WebGL disabled or Three.js unavailable");
+        renderer = new THREE.WebGLRenderer({ canvas: dom.canvas, antialias: !coarsePointer.matches, alpha: false, powerPreference: "high-performance" });
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.07;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.setPixelRatio(Math.min(devicePixelRatio || 1, quality.dpr));
+        renderer.setSize(innerWidth, innerHeight, false);
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(CHAPTERS[0].world.sky);
+        scene.fog = new THREE.FogExp2(0xcadfd6, CHAPTERS[0].world.fog);
+        camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, .15, 210);
+        camera.layers.enable(1);
+        raycaster = new THREE.Raycaster();
+        raycaster.layers.set(1);
+        pointer = new THREE.Vector2(2, 2);
+
+        WORLD.root = new THREE.Group(); WORLD.root.name = "world";
+        WORLD.environment = new THREE.Group(); WORLD.environment.name = "environment";
+        WORLD.architecture = new THREE.Group(); WORLD.architecture.name = "architecture";
+        WORLD.chapterSets = new THREE.Group(); WORLD.chapterSets.name = "chapter-sets";
+        WORLD.interactives = new THREE.Group(); WORLD.interactives.name = "interactives";
+        WORLD.atmosphere = new THREE.Group(); WORLD.atmosphere.name = "atmosphere";
+        WORLD.root.add(WORLD.environment, WORLD.architecture, WORLD.chapterSets, WORLD.interactives, WORLD.atmosphere);
+        scene.add(WORLD.root);
+        await buildMaterials();
+        buildLights();
+        buildCurves();
+        dom.canvas.addEventListener("webglcontextlost", onContextLost, false);
+      }
+
+      async function buildMaterials() {
+        const [stone, lacquer, roof, mountain] = await Promise.all(Object.entries(TEXTURE_MANIFEST).map(([name, spec]) => loadSurface(name, spec)));
+        const barkMap = barkTexture(); barkMap.repeat.set(2, 4);
+        const surfaceMaterial = (name, set, options) => {
+          const material = new THREE.MeshStandardMaterial({ map: set.color, bumpMap: set.bump, roughnessMap: set.roughness, ...options });
+          material.name = name; material.userData.tileScale = set.spec.tileScale; material.userData.textureSet = name;
+          return material;
+        };
+        WORLD.materials = {
+          stone: surfaceMaterial("palace-stone", stone, { color: 0xddd6c8, roughness: .94, metalness: .01, bumpScale: stone.spec.bumpScale }),
+          stoneDark: surfaceMaterial("palace-stone-dark", stone, { color: 0x8b9288, roughness: 1, metalness: .01, bumpScale: stone.spec.bumpScale * 1.25 }),
+          wall: surfaceMaterial("vermilion-lacquer", lacquer, { color: 0xc58f83, roughness: .68, metalness: .015, bumpScale: lacquer.spec.bumpScale }),
+          wallDark: surfaceMaterial("vermilion-lacquer-dark", lacquer, { color: 0x90605b, roughness: .74, metalness: .01, bumpScale: lacquer.spec.bumpScale * 1.15 }),
+          roof: surfaceMaterial("glazed-gold-tile", roof, { color: 0xe0bd77, roughness: .58, metalness: .06, bumpScale: roof.spec.bumpScale, side: THREE.DoubleSide }),
+          roofEdge: new THREE.MeshStandardMaterial({ color: 0xe0b954, roughness: .28, metalness: .42 }),
+          jade: new THREE.MeshStandardMaterial({ color: 0x315d50, roughness: .38, metalness: .12 }),
+          jadeBright: new THREE.MeshStandardMaterial({ color: 0x77a88d, roughness: .32, metalness: .18, emissive: 0x163a2c, emissiveIntensity: .2 }),
+          wood: surfaceMaterial("lacquered-door-timber", lacquer, { color: 0x70443a, roughness: .82, metalness: 0, bumpScale: lacquer.spec.bumpScale }),
+          mountain: surfaceMaterial("karst-limestone", mountain, { color: 0xd6ddd5, roughness: 1, metalness: 0, bumpScale: mountain.spec.bumpScale, flatShading: true, vertexColors: true }),
+          bronze: new THREE.MeshStandardMaterial({ color: 0x80622d, roughness: .38, metalness: .75 }),
+          paper: new THREE.MeshStandardMaterial({ color: 0xffe8aa, roughness: .78, emissive: 0xd9903c, emissiveIntensity: .4 }),
+          bark: new THREE.MeshStandardMaterial({ name: "aged-tree-bark", color: 0x8a725f, map: barkMap, roughness: .96, metalness: 0 }),
+          foliage: new THREE.MeshStandardMaterial({ color: 0x496a4e, roughness: .9, side: THREE.DoubleSide }),
+          blossom: new THREE.MeshStandardMaterial({ color: 0xd98d98, roughness: .8, side: THREE.DoubleSide }),
+          leafGreen: foliageMaterial("garden-leaf-green", .032, false),
+          leafBlossom: foliageMaterial("garden-leaf-blossom", .022, true),
+          water: new THREE.MeshStandardMaterial({ color: 0x72a9a0, roughness: .2, metalness: .08, transparent: true, opacity: .86 }),
+          shadow: new THREE.MeshBasicMaterial({ color: 0x6a7567, transparent: true, opacity: .16, depthWrite: false })
+        };
+      }
+
+      function buildLights() {
+        const hemi = new THREE.HemisphereLight(0xf4fff9, 0xb58b65, 1.35);
+        scene.add(hemi);
+        WORLD.key = new THREE.DirectionalLight(0xffe2ad, 2.55);
+        WORLD.key.position.set(-18, 32, 18);
+        WORLD.key.castShadow = true;
+        WORLD.key.shadow.mapSize.set(quality.shadows, quality.shadows);
+        WORLD.key.shadow.camera.left = -48; WORLD.key.shadow.camera.right = 48;
+        WORLD.key.shadow.camera.top = 48; WORLD.key.shadow.camera.bottom = -30;
+        WORLD.key.shadow.camera.near = 1; WORLD.key.shadow.camera.far = 110;
+        WORLD.key.shadow.bias = -.00035; WORLD.key.shadow.normalBias = .025;
+        scene.add(WORLD.key);
+        const rim = new THREE.DirectionalLight(0xb9dfdc, .75); rim.position.set(22, 18, -35); scene.add(rim);
+      }
+
+      function applyBoxUVs(geometry, tileScale = 1) {
+        const position = geometry.attributes.position, normal = geometry.attributes.normal, uv = geometry.attributes.uv;
+        for (let i = 0; i < position.count; i++) {
+          const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
+          const nx = Math.abs(normal.getX(i)), ny = Math.abs(normal.getY(i));
+          if (nx > .5) uv.setXY(i, z / tileScale, y / tileScale);
+          else if (ny > .5) uv.setXY(i, x / tileScale, z / tileScale);
+          else uv.setXY(i, x / tileScale, y / tileScale);
+        }
+        uv.needsUpdate = true; return geometry;
+      }
+
+      function applyPlaneUVs(geometry, width, height, tileScale = 1) {
+        const uv = geometry.attributes.uv, position = geometry.attributes.position;
+        for (let i = 0; i < position.count; i++) uv.setXY(i, (position.getX(i) + width / 2) / tileScale, (position.getY(i) + height / 2) / tileScale);
+        uv.needsUpdate = true; return geometry;
+      }
+
+      function addBox(group, size, position, material, cast = true, receive = true) {
+        const geometry = applyBoxUVs(new THREE.BoxGeometry(...size), material.userData.tileScale || Math.max(...size));
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.position.set(...position); mesh.castShadow = cast; mesh.receiveShadow = receive; group.add(mesh); return mesh;
+      }
+
+      function createRoofGeometry(width, depth, rise, thickness = .18) {
+        const w = width / 2, d = depth / 2, ridge = width * .24;
+        const positions = [];
+        const tri = (a, b, c) => positions.push(...a, ...b, ...c);
+        const topL = [-ridge, rise, 0], topR = [ridge, rise, 0];
+        const fl = [-w, .15, d], fr = [w, .15, d], bl = [-w, .15, -d], br = [w, .15, -d];
+        tri(topL, fl, fr); tri(topL, fr, topR);
+        tri(topR, br, bl); tri(topR, bl, topL);
+        tri(topL, bl, fl); tri(topR, fr, br);
+        const y = -.01 - thickness;
+        tri([-ridge, rise + y, 0], [w, y, d], [-w, y, d]); tri([-ridge, rise + y, 0], [ridge, rise + y, 0], [w, y, d]);
+        tri([ridge, rise + y, 0], [-w, y, -d], [w, y, -d]); tri([ridge, rise + y, 0], [-ridge, rise + y, 0], [-w, y, -d]);
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        const tileScale = WORLD.materials.roof.userData.tileScale || 3.2, uvs = [];
+        for (let i = 0; i < positions.length; i += 3) uvs.push((positions[i] + width / 2) / tileScale, (positions[i + 2] + depth / 2 + positions[i + 1] * .32) / tileScale);
+        geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+        geometry.computeVertexNormals();
+        return geometry;
+      }
+
+      function addRoof(group, width, depth, y, z, scale = 1) {
+        const roof = new THREE.Mesh(createRoofGeometry(width, depth, depth * .24, .24), WORLD.materials.roof);
+        roof.position.set(0, y, z); roof.scale.set(scale, scale, scale); roof.castShadow = true; roof.receiveShadow = true; group.add(roof);
+        const ridge = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, width * .52, 10), WORLD.materials.roofEdge);
+        ridge.rotation.z = Math.PI / 2; ridge.position.set(0, y + depth * .24, z); ridge.castShadow = true; group.add(ridge);
+        [-1, 1].forEach(sx => [-1, 1].forEach(sz => {
+          const finial = new THREE.Mesh(new THREE.ConeGeometry(.18, .85, 8), WORLD.materials.roofEdge);
+          finial.rotation.z = sx * Math.PI * .42; finial.position.set(sx * width * .47, y + .38, z + sz * depth * .47); group.add(finial);
+        }));
+        return roof;
+      }
+
+      function addColumns(group, width, depth, baseY, height, z = 0, colorMaterial = WORLD.materials.wallDark) {
+        const countFront = Math.max(4, Math.round(width / 2.2));
+        const countSide = Math.max(2, Math.round(depth / 2.6));
+        const geometry = new THREE.CylinderGeometry(.17, .22, height, 12);
+        const total = countFront * 2 + Math.max(0, countSide - 2) * 2;
+        const instance = new THREE.InstancedMesh(geometry, colorMaterial, total);
+        const matrix = new THREE.Matrix4(); let index = 0;
+        for (let side of [-1, 1]) for (let i = 0; i < countFront; i++) {
+          matrix.makeTranslation(lerp(-width * .46, width * .46, i / (countFront - 1)), baseY + height / 2, z + side * depth * .43); instance.setMatrixAt(index++, matrix);
+        }
+        for (let side of [-1, 1]) for (let i = 1; i < countSide - 1; i++) {
+          matrix.makeTranslation(side * width * .46, baseY + height / 2, z + lerp(-depth * .43, depth * .43, i / (countSide - 1))); instance.setMatrixAt(index++, matrix);
+        }
+        instance.castShadow = true; instance.receiveShadow = true; group.add(instance); return instance;
+      }
+
+      function createHall({ width, depth, height, x, y = 0, z, tier = false, scale = 1, name }) {
+        const group = new THREE.Group(); group.name = name;
+        group.position.set(x, y, z); group.scale.setScalar(scale);
+        addBox(group, [width + 2, .8, depth + 2], [0, .4, 0], WORLD.materials.stone);
+        addBox(group, [width + 1, .22, depth + 1], [0, .91, 0], WORLD.materials.roofEdge);
+        addBox(group, [width * .83, height, depth * .74], [0, 1 + height / 2, 0], WORLD.materials.wall);
+        addColumns(group, width, depth, 1, height + .45, 0);
+        addBox(group, [width, .28, .28], [0, 1 + height - .15, depth * .44], WORLD.materials.jade);
+        addBox(group, [width, .28, .28], [0, 1 + height - .15, -depth * .44], WORLD.materials.jade);
+        const doorCount = Math.max(3, Math.floor(width / 3));
+        for (let i = 0; i < doorCount; i++) {
+          const px = lerp(-width * .33, width * .33, doorCount === 1 ? 0 : i / (doorCount - 1));
+          addBox(group, [1.35, height * .66, .10], [px, 1 + height * .38, depth * .376], WORLD.materials.wood, false, false);
+          const bars = new THREE.InstancedMesh(new THREE.BoxGeometry(.055, height * .58, .07), WORLD.materials.roofEdge, 3);
+          const m = new THREE.Matrix4();[-.38, 0, .38].forEach((offset, j) => { m.makeTranslation(px + offset, 1 + height * .39, depth * .438); bars.setMatrixAt(j, m); }); group.add(bars);
+        }
+        addRoof(group, width + 3.5, depth + 3.2, 1 + height + .15, 0);
+        if (tier) {
+          addBox(group, [width * .58, height * .64, depth * .48], [0, 1 + height + 2.25, 0], WORLD.materials.wall);
+          addColumns(group, width * .64, depth * .58, 1 + height + 1.85, height * .78, 0);
+          addRoof(group, width * .69 + 2, depth * .64 + 2, 1 + height + height * .66 + 2.1, 0);
+        }
+        WORLD.architecture.add(group); return group;
+      }
+
+      function createBalustrade(x1, z1, x2, z2, y = 1.15) {
+        const group = new THREE.Group();
+        const dx = x2 - x1, dz = z2 - z1, length = Math.hypot(dx, dz), count = Math.max(2, Math.floor(length / 1.4));
+        const angle = Math.atan2(dz, dx); const postGeo = new THREE.BoxGeometry(.22, 1.05, .22);
+        const posts = new THREE.InstancedMesh(postGeo, WORLD.materials.stone, count + 1); const matrix = new THREE.Matrix4();
+        for (let i = 0; i <= count; i++) { const t = i / count; matrix.makeTranslation(lerp(x1, x2, t), y, lerp(z1, z2, t)); posts.setMatrixAt(i, matrix); } posts.castShadow = true; group.add(posts);
+        const rail = addBox(group, [length, .2, .19], [(x1 + x2) / 2, y + .3, (z1 + z2) / 2], WORLD.materials.stone); rail.rotation.y = -angle;
+        const lower = addBox(group, [length, .14, .16], [(x1 + x2) / 2, y - .15, (z1 + z2) / 2], WORLD.materials.stone); lower.rotation.y = -angle;
+        WORLD.architecture.add(group); return group;
+      }
+
+      function createLantern(x, z, y = 1.15, s = 1) {
+        const group = new THREE.Group(); group.position.set(x, y, z); group.scale.setScalar(s);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(.12, .17, 1.25, 10), WORLD.materials.stone); post.position.y = .62; post.castShadow = true; group.add(post);
+        addBox(group, [.74, .14, .74], [0, 1.27, 0], WORLD.materials.stone);
+        addBox(group, [.52, .58, .52], [0, 1.62, 0], WORLD.materials.jade);
+        const paper = new THREE.Mesh(new THREE.BoxGeometry(.36, .42, .36), WORLD.materials.paper); paper.position.y = 1.62; group.add(paper);
+        const roof = new THREE.Mesh(new THREE.CylinderGeometry(.1, .6, .34, 4), WORLD.materials.roof); roof.position.y = 2.08; roof.rotation.y = Math.PI / 4; group.add(roof);
+        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .28 })); glow.position.y = 1.65; glow.scale.set(3.2, 3.2, 1); group.add(glow);
+        WORLD.lanterns.push({ group, glow }); WORLD.architecture.add(group);
+      }
+
+      function createLeafClusterGeometry(blossom = false) {
+        const positions = [], planes = blossom ? 5 : 3;
+        const tri = (a, b, c) => positions.push(...a, ...b, ...c);
+        for (let i = 0; i < planes; i++) {
+          const angle = i / planes * Math.PI, ux = Math.cos(angle), uz = Math.sin(angle);
+          const halfWidth = blossom ? .2 : .27, top = blossom ? .3 : .39, bottom = blossom ? -.22 : -.32;
+          const center = [0, .015, 0];
+          const contour = [
+            [0, top, 0],
+            [ux * halfWidth * .68, top * .46, uz * halfWidth * .68],
+            [ux * halfWidth, -.015, uz * halfWidth],
+            [ux * halfWidth * .52, bottom * .62, uz * halfWidth * .52],
+            [0, bottom, 0],
+            [-ux * halfWidth * .52, bottom * .62, -uz * halfWidth * .52],
+            [-ux * halfWidth, -.015, -uz * halfWidth],
+            [-ux * halfWidth * .68, top * .46, -uz * halfWidth * .68]
+          ];
+          for (let point = 0; point < contour.length; point++) tri(center, contour[point], contour[(point + 1) % contour.length]);
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3)); geometry.computeVertexNormals();
+        return geometry;
+      }
+
+      function branchBetween(group, start, end, radiusStart, radiusEnd) {
+        const direction = end.clone().sub(start), length = direction.length();
+        const geometry = new THREE.CylinderGeometry(radiusEnd, radiusStart, length, 7, 1, false);
+        const branch = new THREE.Mesh(geometry, WORLD.materials.bark);
+        branch.position.copy(start).add(end).multiplyScalar(.5);
+        branch.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+        branch.castShadow = true; branch.receiveShadow = true; group.add(branch); return branch;
+      }
+
+      function createTree(x, z, scale = 1, blossom = false, seed = 1) {
+        const group = new THREE.Group(); group.position.set(x, 0, z); group.scale.setScalar(scale); group.name = blossom ? "flowering-plum" : "garden-pine";
+        let state = Math.max(1, seed * 1297);
+        const rand = () => { state = state * 16807 % 2147483647; return state / 2147483647; };
+        const leanX = (rand() - .5) * .5, leanZ = (rand() - .5) * .42;
+        const trunkHeight = blossom ? 5.15 + rand() * .65 : 5.9 + rand() * .9;
+        const trunkPoints = [new THREE.Vector3(0, 0, 0)];
+        for (let i = 1; i <= 4; i++) {
+          const t = i / 4;
+          trunkPoints.push(new THREE.Vector3(leanX * t * t + Math.sin(seed + i) * .045, trunkHeight * t, leanZ * t * t + Math.cos(seed * .7 + i) * .04));
+          branchBetween(group, trunkPoints[i - 1], trunkPoints[i], lerp(.34, .13, (i - 1) / 4), lerp(.29, .085, i / 4));
+        }
+        for (let i = 0; i < 5; i++) {
+          const angle = i / 5 * Math.PI * 2 + seed * .63;
+          branchBetween(group, new THREE.Vector3(0, .08, 0), new THREE.Vector3(Math.cos(angle) * (.72 + rand() * .32), .02, Math.sin(angle) * (.72 + rand() * .32)), .13, .025);
+        }
+
+        const crown = [], mainCount = blossom ? 9 : 10;
+        for (let i = 0; i < mainCount; i++) {
+          const t = .36 + rand() * .57;
+          const start = new THREE.Vector3(leanX * t * t, trunkHeight * t, leanZ * t * t);
+          const angle = i / mainCount * Math.PI * 2 + seed * .71 + (rand() - .5) * .48;
+          const reach = blossom ? 1.25 + rand() * 1.15 : .9 + rand() * 1.05;
+          const end = start.clone().add(new THREE.Vector3(Math.cos(angle) * reach, .55 + rand() * (blossom ? 1.05 : 1.55), Math.sin(angle) * reach));
+          branchBetween(group, start, end, .105 * (1.12 - t * .35), .035);
+          crown.push(end.clone());
+          const twigStart = start.clone().lerp(end, .58);
+          for (let j = 0; j < 2; j++) {
+            const twigAngle = angle + (j ? 1 : -1) * (.48 + rand() * .38);
+            const twig = end.clone().add(new THREE.Vector3(Math.cos(twigAngle) * (.48 + rand() * .42), .3 + rand() * .62, Math.sin(twigAngle) * (.48 + rand() * .42)));
+            branchBetween(group, twigStart, twig, .045, .014); crown.push(twig);
+          }
+        }
+
+        const palette = blossom
+          ? [0xffeeee, 0xf9ced3, 0xffe8df, 0xecaab5]
+          : [0x8fae90, 0xa2bd9c, 0x769379, 0xb5c8aa];
+        const count = innerWidth < 700 ? (blossom ? 78 : 90) : (blossom ? 108 : 126);
+        const foliage = new THREE.InstancedMesh(createLeafClusterGeometry(blossom), blossom ? WORLD.materials.leafBlossom : WORLD.materials.leafGreen, count);
+        const matrix = new THREE.Matrix4(), position = new THREE.Vector3(), quaternion = new THREE.Quaternion(), leafScale = new THREE.Vector3();
+        for (let i = 0; i < count; i++) {
+          const node = crown[Math.floor(rand() * crown.length)], angle = rand() * Math.PI * 2, radius = rand() ** .62 * (blossom ? .76 : .64);
+          position.copy(node).add(new THREE.Vector3(Math.cos(angle) * radius, (rand() - .42) * (blossom ? .85 : 1.05), Math.sin(angle) * radius));
+          quaternion.setFromEuler(new THREE.Euler(rand() * Math.PI, rand() * Math.PI, rand() * Math.PI));
+          const s = .56 + rand() * .76; leafScale.set(s * (.7 + rand() * .5), s * (.66 + rand() * .48), s * (.72 + rand() * .45));
+          matrix.compose(position, quaternion, leafScale); foliage.setMatrixAt(i, matrix); foliage.setColorAt(i, new THREE.Color(palette[Math.floor(rand() * palette.length)]));
+        }
+        foliage.instanceMatrix.setUsage(THREE.StaticDrawUsage); foliage.instanceMatrix.needsUpdate = true;
+        if (foliage.instanceColor) foliage.instanceColor.needsUpdate = true;
+        foliage.castShadow = innerWidth >= 700; foliage.receiveShadow = true; group.add(foliage);
+        WORLD.environment.add(group); WORLD.trees.push({ group, foliage, blossom, seed }); return group;
+      }
+
+      function createSeal(index, x, y, z, char) {
+        const group = new THREE.Group(); group.position.set(x, y, z); group.name = `project-seal-${index}`;
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(.82, .095, 10, 36), WORLD.materials.roofEdge); group.add(ring);
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, .13, 8), WORLD.materials.jadeBright.clone()); disc.rotation.x = Math.PI / 2; group.add(disc);
+        const canvas = canvasTexture(256, (ctx, size) => { ctx.fillStyle = "#f0d687"; ctx.font = "600 150px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(char, size / 2, size / 2 + 9); ctx.strokeStyle = "rgba(245,222,146,.7)"; ctx.lineWidth = 6; ctx.strokeRect(20, 20, size - 40, size - 40); });
+        const glyph = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.05), new THREE.MeshBasicMaterial({ map: canvas, transparent: true, side: THREE.DoubleSide })); glyph.position.z = .08; group.add(glyph);
+        const proxy = new THREE.Mesh(new THREE.SphereGeometry(1.15, 12, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); proxy.userData.project = index; proxy.layers.set(1); group.add(proxy);
+        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture("225,185,80"), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .18 })); glow.scale.set(4, 4, 1); glow.position.z = -.2; group.add(glow);
+        group.rotation.y = .08 * (index - 1); WORLD.interactives.add(group); WORLD.seals.push({ group, ring, disc, glyph, proxy, glow, state: "idle", baseY: y, index }); return group;
+      }
+
+      function createMountainRange({ z, width, depth, height, seed, layer }) {
+        let state = seed * 7907;
+        const rand = () => { state = state * 16807 % 2147483647; return state / 2147483647; };
+        const peakCount = 7 + layer * 2, peaks = [];
+        for (let i = 0; i < peakCount; i++) peaks.push({
+          x: lerp(-width * .48, width * .48, i / Math.max(1, peakCount - 1)) + (rand() - .5) * width * .1,
+          spread: width * (.045 + rand() * .055),
+          height: height * (.48 + rand() * .58)
+        });
+        const segmentsX = innerWidth < 700 ? 58 : 76, segmentsZ = innerWidth < 700 ? 10 : 14;
+        const positions = [], uvs = [], indices = [];
+        const profileAt = x => {
+          let profile = 0;
+          peaks.forEach(peak => { const q = (x - peak.x) / peak.spread; profile = Math.max(profile, peak.height * Math.exp(-q * q * .82)); });
+          const edge = Math.sin(clamp((x / width + .5), 0, 1) * Math.PI) ** .34;
+          return profile * edge;
+        };
+        for (let iz = 0; iz <= segmentsZ; iz++) for (let ix = 0; ix <= segmentsX; ix++) {
+          const u = ix / segmentsX, v = iz / segmentsZ;
+          const x = (u - .5) * width, localZ = (v - .5) * depth;
+          const depthShape = Math.max(0, Math.sin(v * Math.PI)) ** .72;
+          const profile = profileAt(x + Math.sin(v * 4.7 + seed) * width * .018);
+          const strata = Math.sin(x * .31 + localZ * .23 + seed) * .62 + Math.sin(x * .83 - localZ * .41 + seed * 1.7) * .24;
+          const y = Math.max(0, profile * depthShape + strata * depthShape * (1.1 + profile / Math.max(1, height) * .7));
+          positions.push(x, y, localZ);
+          uvs.push((x + width / 2) / TEXTURE_MANIFEST.mountain.tileScale, (y * .68 + localZ * .24) / TEXTURE_MANIFEST.mountain.tileScale);
+        }
+        for (let iz = 0; iz < segmentsZ; iz++) for (let ix = 0; ix < segmentsX; ix++) {
+          const a = iz * (segmentsX + 1) + ix, b = a + 1, c = a + segmentsX + 1, d = c + 1;
+          indices.push(a, c, b, b, c, d);
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setIndex(indices); geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); geometry.computeVertexNormals();
+        const normal = geometry.attributes.normal, position = geometry.attributes.position, colors = [];
+        const palettes = [
+          [new THREE.Color(0x637c6e), new THREE.Color(0xc3cbbd), new THREE.Color(0x839487)],
+          [new THREE.Color(0x82978b), new THREE.Color(0xd2d7cc), new THREE.Color(0x9daca1)],
+          [new THREE.Color(0xa8b8ae), new THREE.Color(0xe1e3d9), new THREE.Color(0xbac5bc)]
+        ];
+        const [low, high, cliff] = palettes[Math.min(layer, palettes.length - 1)];
+        for (let i = 0; i < position.count; i++) {
+          const h = clamp(position.getY(i) / Math.max(1, height), 0, 1), slope = clamp(1 - normal.getY(i), 0, 1);
+          const color = low.clone().lerp(high, h * .78 + .12).lerp(cliff, slope * .46);
+          colors.push(color.r, color.g, color.b);
+        }
+        geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3)); geometry.computeBoundingSphere();
+        const range = new THREE.Mesh(geometry, WORLD.materials.mountain);
+        range.position.set(0, -.5 + layer * .3, z); range.receiveShadow = false; range.name = `mountain-range-${layer}`;
+        WORLD.environment.add(range); WORLD.mountains.push(range); return range;
+      }
+
+      function buildEnvironment() {
+        const ground = new THREE.Mesh(applyPlaneUVs(new THREE.PlaneGeometry(125, 145), 125, 145, WORLD.materials.stone.userData.tileScale), WORLD.materials.stone); ground.rotation.x = -Math.PI / 2; ground.position.set(0, -.03, -25); ground.receiveShadow = true; WORLD.environment.add(ground);
+        const path = new THREE.Mesh(applyPlaneUVs(new THREE.PlaneGeometry(12, 90), 12, 90, WORLD.materials.stoneDark.userData.tileScale), WORLD.materials.stoneDark); path.rotation.x = -Math.PI / 2; path.position.set(0, .015, -15); path.receiveShadow = true; WORLD.environment.add(path);
+        const moat = new THREE.Mesh(new THREE.PlaneGeometry(70, 10, 1, 1), WORLD.materials.water); moat.rotation.x = -Math.PI / 2; moat.position.set(0, .08, 5); WORLD.environment.add(moat); WORLD.water = moat;
+        const bridge = addBox(WORLD.environment, [11, .65, 13], [0, .4, 5], WORLD.materials.stone); bridge.receiveShadow = true;
+        createBalustrade(-5.2, -1, -5.2, 11, .85); createBalustrade(5.2, -1, 5.2, 11, .85);
+        for (let x = -28; x <= 28; x += 4.6) { if (Math.abs(x) < 7) continue; createBalustrade(x, 0, x + 3.8, 0, .72); createBalustrade(x, 10, x + 3.8, 10, .72); }
+        createMountainRange({ z: -74, width: 166, depth: 27, height: 23, seed: 31, layer: 0 });
+        createMountainRange({ z: -96, width: 184, depth: 34, height: 29, seed: 57, layer: 1 });
+        createMountainRange({ z: -122, width: 205, depth: 40, height: 36, seed: 83, layer: 2 });
+        const sunMat = new THREE.SpriteMaterial({ map: glowTexture("255,218,149"), color: 0xffe0a2, transparent: true, depthWrite: false, opacity: .85 }); WORLD.sunDisc = new THREE.Sprite(sunMat); WORLD.sunDisc.position.set(-30, 29, -78); WORLD.sunDisc.scale.set(18, 18, 1); WORLD.environment.add(WORLD.sunDisc);
+        const cloudMap = cloudTexture(); for (let i = 0; i < 7; i++) { const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudMap, transparent: true, depthWrite: false, opacity: .44 })); sprite.position.set(-42 + i * 15, 18 + (i % 3) * 4, -55 - (i % 2) * 12); sprite.scale.set(22 + (i % 2) * 8, 9 + (i % 3) * 2, 1); sprite.userData.baseX = sprite.position.x; sprite.userData.speed = .12 + i * .015; WORLD.clouds.push(sprite); WORLD.atmosphere.add(sprite); }
+        createTree(-24, -9, 1.35, true, 11); createTree(21, -6, 1.25, false, 12);
+        createTree(-18, -32, 1.1, false, 13); createTree(19, -26, 1.2, true, 14);
+        createTree(-26, -49, 1.4, false, 15); createTree(27, -46, 1.35, true, 16);
+        createTree(-31, -21, .92, false, 21); createTree(31, -19, .88, false, 22);
+        createTree(-15, -61, 1.12, true, 23); createTree(16, -63, 1.18, false, 24);
+      }
+
+      function buildPalace() {
+        const wall = new THREE.Group(); wall.name = "meridian-wall";
+        addBox(wall, [29, 5.5, 1.8], [-22, 2.75, 13], WORLD.materials.wall); addBox(wall, [29, 5.5, 1.8], [22, 2.75, 13], WORLD.materials.wall);
+        addBox(wall, [2.1, 6.2, 2.4], [-7, 3.1, 13], WORLD.materials.wallDark); addBox(wall, [2.1, 6.2, 2.4], [7, 3.1, 13], WORLD.materials.wallDark);
+        WORLD.architecture.add(wall);
+        const gate = createHall({ width: 16, depth: 7, height: 4.3, x: 0, y: 4.6, z: 13, tier: true, scale: .72, name: "meridian-gate" });
+        gate.traverse(o => { if (o.isMesh) o.castShadow = true; });
+        createHall({ width: 20, depth: 11, height: 4.5, x: -18, z: -18, tier: false, scale: .7, name: "academy-wing" });
+        createHall({ width: 20, depth: 11, height: 4.5, x: 18, z: -18, tier: false, scale: .7, name: "operations-wing" });
+        createHall({ width: 34, depth: 17, height: 6.4, x: 0, z: -44, tier: true, scale: 1, name: "main-audience-hall" });
+        createHall({ width: 13, depth: 9, height: 3.8, x: -23, z: -38, tier: false, scale: .72, name: "garden-pavilion" });
+        addBox(WORLD.architecture, [52, 1.2, 30], [0, .6, -43], WORLD.materials.stone);
+        createBalustrade(-27, -27, 27, -27, 1.25); createBalustrade(-27, -58, 27, -58, 1.25); createBalustrade(-27, -27, -27, -58, 1.25); createBalustrade(27, -27, 27, -58, 1.25);
+        [-7.3, 7.3].forEach(x => [-4, 19, -16, -31].forEach(z => createLantern(x, z, 1.05, z === -31 ? 1.15 : .9)));
+        for (let i = 0; i < 8; i++) { const pond = new THREE.Mesh(new THREE.CircleGeometry(1.1 + i % 3 * .25, 20), WORLD.materials.water); pond.rotation.x = -Math.PI / 2; pond.position.set(-18 + (i % 4) * 3.4, .06, -9 - Math.floor(i / 4) * 4); WORLD.chapterSets.add(pond); const lotus = new THREE.Mesh(new THREE.SphereGeometry(.22, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), WORLD.materials.blossom); lotus.position.set(pond.position.x, .18, pond.position.z); WORLD.chapterSets.add(lotus); }
+        createSeal(0, -4.5, 7.8, -34, "J"); createSeal(1, 0, 9.1, -33.5, "V"); createSeal(2, 4.5, 7.8, -34, "L");
+      }
+
+      function buildAtmosphere() {
+        const count = quality.petals, positions = new Float32Array(count * 3); let seed = 404;
+        const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+        for (let i = 0; i < count; i++) { positions[i * 3] = (random() - .5) * 70; positions[i * 3 + 1] = 1 + random() * 22; positions[i * 3 + 2] = 15 - random() * 85; }
+        const geometry = new THREE.BufferGeometry(); geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+        const material = new THREE.PointsMaterial({ map: petalTexture(), color: 0xefb3ba, size: .42, transparent: true, opacity: .45, alphaTest: .1, depthWrite: false, sizeAttenuation: true });
+        WORLD.petals = new THREE.Points(geometry, material); WORLD.atmosphere.add(WORLD.petals);
+        const hazeMap = glowTexture("235,244,226");
+        for (let i = 0; i < 5; i++) { const haze = new THREE.Sprite(new THREE.SpriteMaterial({ map: hazeMap, transparent: true, opacity: .18, depthWrite: false })); haze.position.set((i - 2) * 17, 2, -5 - i * 14); haze.scale.set(32, 8, 1); haze.userData.phase = i * 1.7; WORLD.atmosphere.add(haze); }
+      }
+
+      function buildCurves() {
+        const mobile = innerWidth < 700 || innerWidth / innerHeight < .72;
+        const points = CHAPTERS.map(chapter => new THREE.Vector3(...(mobile ? chapter.camera.mobile.p : chapter.camera.p)));
+        const targets = CHAPTERS.map(chapter => new THREE.Vector3(...(mobile ? chapter.camera.mobile.t : chapter.camera.t)));
+        curveP = new THREE.CatmullRomCurve3(points, false, "centripetal", .5); curveT = new THREE.CatmullRomCurve3(targets, false, "centripetal", .5);
+      }
+
+      function mergeStaticGeometry(root) {
+        root.updateMatrixWorld(true);
+        const buckets = new Map();
+        root.traverse(object => {
+          if (!object.isMesh || object.isInstancedMesh || !object.geometry || !object.material || object.material.transparent) return;
+          const key = object.material.uuid;
+          if (!buckets.has(key)) buckets.set(key, { material: object.material, meshes: [], cast: false, receive: false });
+          const bucket = buckets.get(key);
+          bucket.meshes.push(object); bucket.cast ||= object.castShadow; bucket.receive ||= object.receiveShadow;
+        });
+        buckets.forEach(bucket => {
+          if (bucket.meshes.length < 2) return;
+          const positions = [], normals = [], uvs = [], colors = [];
+          bucket.meshes.forEach(mesh => {
+            const geometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+            geometry.applyMatrix4(mesh.matrixWorld);
+            positions.push(...geometry.attributes.position.array);
+            normals.push(...geometry.attributes.normal.array);
+            if (geometry.attributes.uv) uvs.push(...geometry.attributes.uv.array);
+            if (geometry.attributes.color) colors.push(...geometry.attributes.color.array);
+            geometry.dispose();
+          });
+          const geometry = new THREE.BufferGeometry();
+          geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+          geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+          if (uvs.length === positions.length / 3 * 2) geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+          if (colors.length === positions.length) geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+          geometry.computeBoundingSphere();
+          const merged = new THREE.Mesh(geometry, bucket.material);
+          merged.castShadow = bucket.cast; merged.receiveShadow = bucket.receive; merged.name = `merged-${bucket.material.name || bucket.material.uuid.slice(0, 6)}`;
+          bucket.meshes.forEach(mesh => { mesh.parent?.remove(mesh); mesh.geometry.dispose(); });
+          root.add(merged);
+        });
+      }
+
+      function updateCamera(dt) {
+        const max = CHAPTERS.length - 1;
+        const authored = reduceMotion.matches ? nearestChapter(rig.exact) : rig.smooth;
+        const u = clamp(authored / max, 0, 1);
+        const position = curveP.getPoint(u); const target = curveT.getPoint(u);
+        const i = clamp(Math.floor(authored), 0, max - 1); const local = clamp(authored - i, 0, 1); const mobile = innerWidth < 700 || innerWidth / innerHeight < .72;
+        const fov = lerp(mobile ? CHAPTERS[i].camera.mobile.fov : CHAPTERS[i].camera.fov, mobile ? CHAPTERS[i + 1].camera.mobile.fov : CHAPTERS[i + 1].camera.fov, local);
+        rig.px = damp(rig.px, rig.mouseX, 2.9, dt); rig.py = damp(rig.py, rig.mouseY, 2.9, dt);
+        if (!reduceMotion.matches && !coarsePointer.matches) { position.x += rig.px * .48; position.y += rig.py * .24; target.x -= rig.px * .12; target.y -= rig.py * .07; }
+        camera.position.copy(position); camera.lookAt(target);
+        if (Math.abs(camera.fov - fov) > .001) { camera.fov = fov; camera.updateProjectionMatrix(); }
+      }
+
+      function updateWorld(dt) {
+        const max = CHAPTERS.length - 1; const value = clamp(rig.smooth, 0, max); const i = Math.min(max - 1, Math.floor(value)); const local = clamp(value - i, 0, 1);
+        const a = CHAPTERS[i].world, b = CHAPTERS[Math.min(max, i + 1)].world;
+        scene.fog.density = lerp(a.fog, b.fog, local); WORLD.key.intensity = lerp(a.key, b.key, local);
+        scene.background.copy(new THREE.Color(a.sky).lerp(new THREE.Color(b.sky), local));
+        if (WORLD.petals) { WORLD.petals.material.opacity = lerp(a.petals, b.petals, local) * .62; if (!reduceMotion.matches) { WORLD.petals.rotation.y += dt * .012; const pos = WORLD.petals.geometry.attributes.position.array; for (let n = 0; n < pos.length; n += 3) { pos[n + 1] -= dt * (.22 + (n % 11) * .006); pos[n] += Math.sin(runtime * .45 + n) * dt * .025; if (pos[n + 1] < .3) pos[n + 1] = 22; } WORLD.petals.geometry.attributes.position.needsUpdate = true; } }
+        WORLD.clouds.forEach((cloud, n) => { if (!reduceMotion.matches) cloud.position.x = cloud.userData.baseX + Math.sin(runtime * cloud.userData.speed + n) * 3.5; });
+        WORLD.foliageMaterials.forEach(material => { if (material.userData.shader?.uniforms?.uLeafTime) material.userData.shader.uniforms.uLeafTime.value = reduceMotion.matches ? 0 : runtime; });
+        if (WORLD.water && !reduceMotion.matches) { WORLD.water.material.color.setHSL(.46, .23, .50 + Math.sin(runtime * .35) * .025); }
+        WORLD.lanterns.forEach((lantern, n) => { lantern.glow.material.opacity = .19 + Math.sin(runtime * 1.5 + n) * .035; });
+        const sealWeight = lerp(a.seal, b.seal, local);
+        WORLD.seals.forEach((seal, n) => { if (!reduceMotion.matches) { seal.group.position.y = seal.baseY + Math.sin(runtime * .8 + n * 1.7) * .13; seal.group.rotation.z = Math.sin(runtime * .4 + n) * .035; } const active = seal.state === "active" ? 1 : seal.state === "hover" ? .65 : 0; seal.glow.material.opacity = .08 + sealWeight * .2 + active * .38; seal.disc.material.emissiveIntensity = .15 + sealWeight * .35 + active * .9; seal.group.scale.setScalar(1 + active * .12); });
+        WORLD.sunDisc.material.opacity = .62 + Math.sin(runtime * .2) * .05;
+      }
+
+      function setSealState(index, state) {
+        WORLD.seals.forEach((seal, i) => seal.state = i === index ? state : (seal.state === "active" ? "active" : "idle"));
+      }
+
+      function updateRaycast() {
+        if (!pointerDirty || activeChapter !== 4 || coarsePointer.matches) return;
+        pointerDirty = false; raycaster.setFromCamera(pointer, camera); const hits = raycaster.intersectObjects(WORLD.seals.map(item => item.proxy), false); const next = hits.length ? hits[0].object.userData.project : -1;
+        hoveredSeal = next; dom.canvas.style.cursor = next >= 0 ? "pointer" : "default";
+        WORLD.seals.forEach((seal, index) => { if (seal.state !== "active") seal.state = index === next ? "hover" : "idle"; });
+      }
+
+      addEventListener("pointermove", event => { rig.mouseX = (event.clientX / innerWidth - .5) * 2; rig.mouseY = (event.clientY / innerHeight - .5) * -2; if (pointer) { pointer.x = (event.clientX / innerWidth) * 2 - 1; pointer.y = -(event.clientY / innerHeight) * 2 + 1; pointerDirty = true; if (renderer && camera) updateRaycast(); } }, { passive: true });
+      addEventListener("click", event => { if (event.target.closest?.("a, button, #detail-panel")) return; if (hoveredSeal >= 0 && activeChapter === 4) openDetail(hoveredSeal, "3d"); });
+
+      function onScroll() {
+        const current = scrollY; rig.direction = current >= lastScroll ? 1 : -1; lastScroll = current; rig.exact = progressFor(current); updateChapterUI(nearestChapter(rig.exact)); dom.topbar.classList.toggle("stuck", current > 18);
+        if (!window.gsap) { const max = Math.max(1, document.documentElement.scrollHeight - innerHeight); $("#progress-fill").style.transform = `scaleY(${clamp(current / max, 0, 1)})`; }
+      }
+
+      function resize() {
+        const preserved = clamp(rig.exact, 0, CHAPTERS.length - 1);
+        const widthChanged = innerWidth !== resizeWidth; resizeWidth = innerWidth;
+        if (coarsePointer.matches && !widthChanged) return;
+        quality = innerWidth < 700 ? { ...quality, dpr: Math.min(quality.dpr, 1.25) } : quality;
+        renderer.setPixelRatio(Math.min(devicePixelRatio || 1, quality.dpr)); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+        buildCurves(); if (window.ScrollTrigger) ScrollTrigger.refresh(); measureAnchors();
+        const restoredY = scrollYForProgress(preserved);
+        scrollTo(0, restoredY); lastScroll = restoredY; rig.exact = rig.smooth = preserved;
+        requestAnimationFrame(() => { const y = scrollYForProgress(preserved); scrollTo(0, y); lastScroll = y; rig.exact = rig.smooth = preserved; });
+      }
+
+      function onContextLost(event) { event.preventDefault(); hidden = true; document.documentElement.classList.add("no-webgl"); }
+      function dispose() { cancelAnimationFrame(animationFrame); WORLD.root?.traverse(object => { object.geometry?.dispose?.(); if (object.material) { const materials = Array.isArray(object.material) ? object.material : [object.material]; materials.forEach(material => { Object.values(material).forEach(value => value && value.isTexture && value.dispose()); material.dispose?.(); }); } }); renderer?.dispose(); }
+
+      function frame(now) {
+        if (hidden) return;
+        const raw = lastTime ? Math.min((now - lastTime) / 1000, 1 / 30) : 1 / 60; lastTime = now; runtime += raw;
+        rig.exact = progressFor(scrollY); rig.smooth = reduceMotion.matches ? rig.exact : damp(rig.smooth, rig.exact, 5.4, raw);
+        updateCamera(raw); updateWorld(raw); updateRaycast(); renderer.render(scene, camera);
+        if (!reduceMotion.matches && runtime > 2) { if (raw > .026) slowFrames++; else slowFrames = Math.max(0, slowFrames - 2); if (slowFrames > 90 && quality.dpr > 1) { quality.dpr = Math.max(1, quality.dpr * .82); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, quality.dpr)); renderer.setSize(innerWidth, innerHeight, false); slowFrames = 0; } }
+        if (DEBUG && Math.floor(runtime * 4) % 2 === 0) { const info = renderer.info.render; dom.debug.textContent = `chapter ${activeChapter} / exact ${rig.exact.toFixed(3)} / smooth ${rig.smooth.toFixed(3)}\ncamera ${camera.position.toArray().map(v => v.toFixed(1)).join(", ")} / fov ${camera.fov.toFixed(1)}\n${info.calls} calls · ${info.triangles.toLocaleString()} triangles · DPR ${renderer.getPixelRatio().toFixed(2)}`; }
+        animationFrame = requestAnimationFrame(frame);
+      }
+
+      async function runJobs() {
+        const jobs = [
+          ["Reading the court map", () => initThree()],
+          ["Laying the stone causeway", () => buildEnvironment()],
+          ["Raising the imperial halls", () => buildPalace()],
+          ["Sealing the project archive", () => { buildAtmosphere(); mergeStaticGeometry(WORLD.environment); mergeStaticGeometry(WORLD.architecture); mergeStaticGeometry(WORLD.chapterSets); }],
+          ["Measuring the camera path", () => { measureAnchors(); wireGsap(); }]
+        ];
+        for (let i = 0; i < jobs.length; i++) {
+          dom.preLabel.textContent = jobs[i][0]; await jobs[i][1](); const pct = Math.round((i + 1) / jobs.length * 100); dom.prePct.textContent = pct; dom.preFill.style.transform = `scaleX(${pct / 100})`; await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        }
+      }
+
+      function fallback(error) {
+        console.warn("[palace-portfolio] WebGL fallback:", error);
+        document.documentElement.classList.add("no-webgl"); document.body.classList.remove("is-loading"); dom.preloader.classList.add("done");
+        measureAnchors(); wireGsap(); onScroll();
+        window.__palacePortfolio = { fallback: true, error: String(error?.message || error), CHAPTERS };
+      }
+
+      async function boot() {
+        try {
+          await document.fonts?.ready;
+          await runJobs();
+          const shot = params.get("shot"); if (shot !== null) { const index = clamp(Number(shot) || 0, 0, CHAPTERS.length - 1); scrollTo(0, anchors[index]); rig.exact = rig.smooth = index; }
+          else { rig.exact = rig.smooth = progressFor(scrollY); }
+          updateChapterUI(nearestChapter(rig.exact)); updateCamera(1 / 60); updateWorld(0); renderer.render(scene, camera);
+          dom.preloader.classList.add("done"); document.body.classList.remove("is-loading");
+          addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", resize, { passive: true }); addEventListener("orientationchange", () => setTimeout(resize, 200), { passive: true });
+          document.addEventListener("visibilitychange", () => { hidden = document.hidden; if (!hidden) { lastTime = performance.now(); animationFrame = requestAnimationFrame(frame); } });
+          addEventListener("beforeunload", dispose, { once: true });
+          reduceMotion.addEventListener?.("change", () => { rig.smooth = rig.exact; if (window.ScrollTrigger) ScrollTrigger.refresh(); });
+          onScroll(); lastTime = performance.now(); animationFrame = requestAnimationFrame(frame);
+          window.__palacePortfolio = { fallback: false, CHAPTERS, WORLD, rig, renderer, scene, camera, anchors: () => anchors, goTo: index => scrollTo({ top: anchors[clamp(index, 0, anchors.length - 1)], behavior: "auto" }), textureAudit: () => WORLD.textureAudit, metrics: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, dpr: renderer.getPixelRatio(), chapter: activeChapter, exact: rig.exact }) };
+        } catch (error) { fallback(error); }
+      }
+
+      if (document.readyState === "loading") addEventListener("DOMContentLoaded", boot, { once: true }); else boot();
+    })();
+  </script>
+</body>
+
+</html>
