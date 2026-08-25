@@ -1219,6 +1219,7 @@
     }
 
     @media (max-width: 820px) {
+
       [data-fg="academy"] .fg-branch,
       [data-fg="vigilance"] .fg-bank,
       [data-fg="seals"] .fg-branch,
@@ -1702,7 +1703,8 @@
 
   <canvas id="world-canvas" aria-hidden="true"></canvas>
   <div id="fallback-world" role="img"
-    aria-label="A moonlit Chinese imperial palace beneath a star-filled sky, with glowing lanterns along the processional path."></div>
+    aria-label="A moonlit Chinese imperial palace beneath a star-filled sky, with glowing lanterns along the processional path.">
+  </div>
   <div id="paper-wash"></div>
   <div id="cloud-frame"></div>
   <div id="flower-sky" aria-hidden="true"></div>
@@ -1761,7 +1763,8 @@
       <div class="chapter-copy">
         <p class="eyebrow">Chapter 00 · Meridian Gate</p>
         <h1 class="display" id="title-threshold">Guard the realm.<br><span class="accent">Read the signs.</span></h1>
-        <p class="lede">A cybersecurity portfolio told as a journey through a lantern-lit imperial archive, where patient
+        <p class="lede">A cybersecurity portfolio told as a journey through a lantern-lit imperial archive, where
+          patient
           observation, precise defense, and calm response protect every court within.</p>
         <div class="proof-row" aria-label="Career highlights">
           <div class="proof"><b>4+</b><span>Years learning</span></div>
@@ -2238,7 +2241,7 @@
       const WORLD = {
         root: null, environment: null, architecture: null, chapterSets: null,
         atmosphere: null, materials: {}, leaves: null, clouds: [], lanterns: [],
-        water: null, key: null, hemi: null, rim: null, moonLight: null, sunDisc: null, moonHalo: null, stars: null, lanternPoolMesh: null,
+        water: null, key: null, hemi: null, rim: null, moonLight: null, sunDisc: null, moonHalo: null, stars: null, shootingStars: [], shootingStarSchedule: null, lanternPoolMesh: null,
         hallLights: [], windowGlows: [], windowGlowMap: null, celestialMaps: null,
         textureSets: {}, textureAudit: {},
         terrain: null, grass: null, stones: null, sky: null, skyCanvas: null, skyTexture: null,
@@ -2317,7 +2320,22 @@
           WORLD.moonLight.position.set(...MOON_POSITION);
         }
 
-        if (WORLD.stars) WORLD.stars.material.opacity = night ? .92 : 0;
+        if (WORLD.stars) {
+          WORLD.stars.visible = night;
+          WORLD.stars.material.opacity = night ? .96 : 0;
+        }
+        if (WORLD.shootingStars.length) {
+          WORLD.shootingStars.forEach(shot => {
+            shot.active = false;
+            shot.sprite.visible = false;
+            shot.sprite.material.opacity = 0;
+          });
+          const schedule = WORLD.shootingStarSchedule;
+          if (schedule && night && !reduceMotion.matches) {
+            schedule.index = 0;
+            schedule.nextAt = runtime + 1.8 + schedule.random() * 1.8;
+          }
+        }
         if (WORLD.sunDisc && WORLD.celestialMaps) {
           WORLD.sunDisc.material.map = night ? WORLD.celestialMaps.night : WORLD.celestialMaps.day;
           WORLD.sunDisc.material.color.setHex(night ? 0xffffff : 0xffe0a2);
@@ -2544,6 +2562,32 @@
           glow.addColorStop(1, "rgba(132,181,212,0)");
           ctx.fillStyle = glow; ctx.fillRect(0, 0, size, size);
         });
+      }
+
+      function shootingStarTexture() {
+        const canvas = document.createElement("canvas");
+        canvas.width = 512; canvas.height = 64;
+        const ctx = canvas.getContext("2d");
+        const centerY = canvas.height / 2;
+        const trail = ctx.createLinearGradient(18, 0, 486, 0);
+        trail.addColorStop(0, "rgba(135,193,225,0)");
+        trail.addColorStop(.16, "rgba(148,205,235,.025)");
+        trail.addColorStop(.66, "rgba(190,225,244,.24)");
+        trail.addColorStop(.9, "rgba(231,246,255,.9)");
+        trail.addColorStop(1, "rgba(244,251,255,0)");
+        const glow = ctx.createRadialGradient(460, centerY, 0, 460, centerY, 26);
+        glow.addColorStop(0, "rgba(255,255,246,1)");
+        glow.addColorStop(.14, "rgba(225,244,255,.88)");
+        glow.addColorStop(.48, "rgba(160,211,241,.2)");
+        glow.addColorStop(1, "rgba(125,186,224,0)");
+        ctx.fillStyle = trail; ctx.fillRect(18, centerY - 3, 468, 6);
+        ctx.fillStyle = glow; ctx.fillRect(434, centerY - 26, 52, 52);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.encoding = THREE.sRGBEncoding;
+        texture.minFilter = THREE.LinearMipmapLinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+        return texture;
       }
 
       function cloudTexture() {
@@ -3186,37 +3230,138 @@
       }
 
       function buildStarField() {
-        const count = coarsePointer.matches ? 760 : 1320;
+        const count = coarsePointer.matches ? 120 : 210;
+        const distance = 300;
         const positions = [], colors = [];
         const palette = [0xd8ecf7, 0xf0ead4, 0x9fc7df, 0xffd49a].map(value => new THREE.Color(value));
         let seed = 881;
         const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
         for (let i = 0; i < count; i++) {
-          const radius = 154 + random() * 30;
-          const azimuth = random() * Math.PI * 2;
-          const elevation = .08 + Math.pow(random(), .72) * 1.12;
-          const horizontal = Math.cos(elevation) * radius;
-          positions.push(
-            Math.cos(azimuth) * horizontal,
-            8 + Math.sin(elevation) * radius,
-            -24 + Math.sin(azimuth) * horizontal
-          );
-          const color = palette[Math.floor(random() * palette.length)].clone().multiplyScalar(.68 + random() * .32);
+          const screenX = random() * 1.96 - .98;
+          const screenY = -.12 + Math.pow(random(), .78) * 1.08;
+          positions.push(screenX * distance, screenY * distance, -distance);
+          const color = palette[Math.floor(random() * palette.length)].clone().multiplyScalar(1.26 + random() * .24);
           colors.push(color.r, color.g, color.b);
         }
         const geometry = new THREE.BufferGeometry();
         geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
         geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
         const material = new THREE.PointsMaterial({
-          name: "night-sky-stars", map: starTexture(), size: coarsePointer.matches ? 1.25 : 1.55,
-          sizeAttenuation: false, transparent: true, opacity: activeTheme === "night" ? .92 : 0,
-          vertexColors: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, toneMapped: false
+          name: "night-sky-stars", map: starTexture(), size: coarsePointer.matches ? 1.8 : 2.25,
+          sizeAttenuation: false, transparent: true, opacity: activeTheme === "night" ? .96 : 0,
+          vertexColors: true, depthWrite: false, depthTest: true, fog: false,
+          blending: THREE.AdditiveBlending, toneMapped: false
         });
         WORLD.stars = new THREE.Points(geometry, material);
         WORLD.stars.name = "star-filled-night-sky";
-        WORLD.stars.renderOrder = -999;
+        WORLD.stars.visible = activeTheme === "night";
+        // Render after transparent weather sprites, while retaining depth tests
+        // so roofs, mountains, and other solid geometry still occlude the sky.
+        WORLD.stars.renderOrder = 90;
         WORLD.stars.frustumCulled = false;
-        WORLD.atmosphere.add(WORLD.stars);
+        camera.add(WORLD.stars);
+        updateStarFieldLayout();
+        buildShootingStars();
+      }
+
+      function updateStarFieldLayout() {
+        if (!WORLD.stars || !camera) return;
+        const spread = Math.tan(THREE.MathUtils.degToRad(camera.fov * .5));
+        WORLD.stars.scale.set(spread * camera.aspect, spread, 1);
+      }
+
+      function buildShootingStars() {
+        const trailMap = shootingStarTexture();
+        WORLD.shootingStars = Array.from({ length: 3 }, (_, index) => {
+          const material = new THREE.SpriteMaterial({
+            name: `shooting-star-trail-${index + 1}`, map: trailMap,
+            color: new THREE.Color(0xd9f0ff).multiplyScalar(1.5),
+            transparent: true, opacity: 0, depthWrite: false, depthTest: true,
+            fog: false, blending: THREE.AdditiveBlending, toneMapped: false
+          });
+          const sprite = new THREE.Sprite(material);
+          sprite.name = `periodic-diagonal-shooting-star-${index + 1}`;
+          sprite.visible = false;
+          sprite.renderOrder = 91 + index * .01;
+          sprite.frustumCulled = false;
+          camera.add(sprite);
+
+          let seed = [24920, 71645, 118370][index];
+          const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+          return {
+            sprite, random, active: false, elapsed: 0, duration: 1.05,
+            from: new THREE.Vector3(), to: new THREE.Vector3()
+          };
+        });
+        scene.add(camera);
+
+        let seed = 8147;
+        const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+        WORLD.shootingStarSchedule = { index: 0, nextAt: runtime + 2.2 + random() * 1.8, random };
+      }
+
+      function launchShootingStar(shot = WORLD.shootingStars[0]) {
+        if (!shot) return;
+        const distance = 284;
+        const halfHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov * .5)) * distance;
+        const halfWidth = halfHeight * camera.aspect;
+        const startX = shot.random() * 1.64 - .82;
+        const startY = .98 + shot.random() * .06;
+        const horizontalTravel = .75 + shot.random() * .55;
+        let direction = shot.random() < .5 ? -1 : 1;
+        if (Math.abs(startX + direction * horizontalTravel) > .94) direction *= -1;
+        const endX = clamp(startX + direction * horizontalTravel, -.94, .94);
+        const endY = .05 - shot.random() * .5;
+        shot.from.set(halfWidth * startX, halfHeight * startY, -distance);
+        shot.to.set(halfWidth * endX, halfHeight * endY, -distance);
+        shot.sprite.material.rotation = Math.atan2(shot.to.y - shot.from.y, shot.to.x - shot.from.x);
+        shot.sprite.position.copy(shot.from);
+        shot.sprite.scale.set(halfWidth * (coarsePointer.matches ? .4875 : .5625), halfHeight * (coarsePointer.matches ? .039375 : .045), 1);
+        shot.sprite.material.opacity = 0;
+        shot.sprite.visible = true;
+        shot.elapsed = 0;
+        shot.duration = 1.9 + shot.random() * .44;
+        shot.active = true;
+      }
+
+      function updateShootingStars(dt, night) {
+        const shots = WORLD.shootingStars;
+        const schedule = WORLD.shootingStarSchedule;
+        if (!shots.length || !schedule) return;
+        if (!night || reduceMotion.matches) {
+          shots.forEach(shot => {
+            shot.active = false;
+            shot.sprite.visible = false;
+            shot.sprite.material.opacity = 0;
+          });
+          return;
+        }
+        shots.forEach(shot => {
+          if (!shot.active) return;
+          shot.elapsed += dt;
+          const progress = clamp(shot.elapsed / shot.duration, 0, 1);
+          if (progress >= 1) {
+            shot.active = false;
+            shot.sprite.visible = false;
+            shot.sprite.material.opacity = 0;
+            return;
+          }
+          const travel = 1 - Math.pow(1 - progress, 2);
+          const fadeIn = smoothstep(0, .12, progress);
+          const fadeOut = 1 - smoothstep(.62, 1, progress);
+          shot.sprite.position.lerpVectors(shot.from, shot.to, travel);
+          shot.sprite.material.opacity = .925 * fadeIn * fadeOut;
+        });
+
+        if (runtime < schedule.nextAt) return;
+        launchShootingStar(shots[schedule.index]);
+        schedule.index++;
+        if (schedule.index >= shots.length) {
+          schedule.index = 0;
+          schedule.nextAt = runtime + 3 + schedule.random() * 6;
+        } else {
+          schedule.nextAt = runtime + 2.35 + schedule.random() * .85;
+        }
       }
 
       function buildTerrain() {
@@ -3344,12 +3489,14 @@
         WORLD.sunDisc.position.set(...(activeTheme === "night" ? MOON_POSITION : [-36, 31, -112]));
         WORLD.sunDisc.scale.setScalar(activeTheme === "night" ? 18 : 19);
         WORLD.sunDisc.name = "sun-or-full-moon";
+        WORLD.sunDisc.renderOrder = 93;
         WORLD.environment.add(WORLD.sunDisc);
         WORLD.moonHalo = new THREE.Sprite(new THREE.SpriteMaterial({
           map: moonHaloTexture(), color: 0xd5efff, transparent: true, depthWrite: false,
           fog: false, toneMapped: false, blending: THREE.AdditiveBlending, opacity: activeTheme === "night" ? .58 : 0
         }));
         WORLD.moonHalo.name = "radiant-full-moon-halo";
+        WORLD.moonHalo.renderOrder = 92;
         WORLD.moonHalo.position.set(...MOON_POSITION);
         WORLD.moonHalo.position.z -= .35;
         WORLD.moonHalo.scale.setScalar(40);
@@ -3575,7 +3722,7 @@
         rig.px = damp(rig.px, rig.mouseX, 2.9, dt); rig.py = damp(rig.py, rig.mouseY, 2.9, dt);
         if (!reduceMotion.matches && !coarsePointer.matches) { position.x += rig.px * .48; position.y += rig.py * .24; target.x -= rig.px * .12; target.y -= rig.py * .07; }
         camera.position.copy(position); camera.lookAt(target);
-        if (Math.abs(camera.fov - fov) > .001) { camera.fov = fov; camera.updateProjectionMatrix(); }
+        if (Math.abs(camera.fov - fov) > .001) { camera.fov = fov; camera.updateProjectionMatrix(); updateStarFieldLayout(); }
       }
 
       function updateWorld(dt) {
@@ -3612,7 +3759,8 @@
         WORLD.windowGlows.forEach((glow, n) => {
           if (night) glow.material.opacity = glow.userData.nightOpacity * (reduceMotion.matches ? 1 : .96 + Math.sin(runtime * (.42 + n * .03) + n) * .04);
         });
-        if (WORLD.stars) WORLD.stars.material.opacity = night ? .88 + Math.sin(runtime * .16) * .04 : 0;
+        if (WORLD.stars) WORLD.stars.material.opacity = night ? .96 : 0;
+        updateShootingStars(dt, night);
         WORLD.sunDisc.material.opacity = night ? .965 + Math.sin(runtime * .2) * .015 : .62 + Math.sin(runtime * .2) * .05;
         if (WORLD.moonHalo && night) WORLD.moonHalo.material.opacity = .55 + Math.sin(runtime * .18) * .035;
       }
@@ -3645,7 +3793,8 @@
         rig.exact = progressFor(scrollY); rig.smooth = reduceMotion.matches ? rig.exact : damp(rig.smooth, rig.exact, 5.4, raw);
         updateCamera(raw); updateWorld(raw); renderer.render(scene, camera);
         if (!reduceMotion.matches && runtime > 2) { if (raw > .026) slowFrames++; else slowFrames = Math.max(0, slowFrames - 2); if (slowFrames > 90 && quality.dpr > 1) { quality.dpr = Math.max(1, quality.dpr * .82); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, quality.dpr)); renderer.setSize(innerWidth, innerHeight, false); slowFrames = 0; } }
-        if (DEBUG && Math.floor(runtime * 4) % 2 === 0) { const info = renderer.info.render; dom.debug.textContent = `chapter ${activeChapter} / exact ${rig.exact.toFixed(3)} / smooth ${rig.smooth.toFixed(3)}\ncamera ${camera.position.toArray().map(v => v.toFixed(1)).join(", ")} / fov ${camera.fov.toFixed(1)}\n${info.calls} calls · ${info.triangles.toLocaleString()} triangles · DPR ${renderer.getPixelRatio().toFixed(2)}\n${WORLD.grass?.count || 0} grass · ${WORLD.stones?.count || 0} stones`;
+        if (DEBUG && Math.floor(runtime * 4) % 2 === 0) {
+          const info = renderer.info.render; dom.debug.textContent = `chapter ${activeChapter} / exact ${rig.exact.toFixed(3)} / smooth ${rig.smooth.toFixed(3)}\ncamera ${camera.position.toArray().map(v => v.toFixed(1)).join(", ")} / fov ${camera.fov.toFixed(1)}\n${info.calls} calls · ${info.triangles.toLocaleString()} triangles · DPR ${renderer.getPixelRatio().toFixed(2)}\n${WORLD.grass?.count || 0} grass · ${WORLD.stones?.count || 0} stones`;
         }
         animationFrame = requestAnimationFrame(frame);
       }
@@ -3682,9 +3831,28 @@
           addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", resize, { passive: true }); addEventListener("orientationchange", () => setTimeout(resize, 200), { passive: true });
           document.addEventListener("visibilitychange", () => { hidden = document.hidden; if (!hidden) { lastTime = performance.now(); animationFrame = requestAnimationFrame(frame); } });
           addEventListener("beforeunload", dispose, { once: true });
-          reduceMotion.addEventListener?.("change", () => { rig.smooth = rig.exact; if (window.ScrollTrigger) ScrollTrigger.refresh(); });
+          reduceMotion.addEventListener?.("change", () => { rig.smooth = rig.exact; applySceneTheme(); if (window.ScrollTrigger) ScrollTrigger.refresh(); });
           onScroll(); lastTime = performance.now(); animationFrame = requestAnimationFrame(frame);
-          window.__palacePortfolio = { fallback: false, CHAPTERS, WORLD, rig, renderer, scene, camera, anchors: () => anchors, goTo: index => scrollTo({ top: anchors[clamp(index, 0, anchors.length - 1)], behavior: "auto" }), textureAudit: () => WORLD.textureAudit, metrics: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, dpr: renderer.getPixelRatio(), chapter: activeChapter, exact: rig.exact, grass: WORLD.grass?.count || 0, stones: WORLD.stones?.count || 0, terrainVertices: WORLD.terrain?.geometry.attributes.position.count || 0, leaves: WORLD.leaves?.leaves.length || 0 }) };
+          window.__palacePortfolio = {
+            fallback: false, CHAPTERS, WORLD, rig, renderer, scene, camera,
+            anchors: () => anchors,
+            goTo: index => scrollTo({ top: anchors[clamp(index, 0, anchors.length - 1)], behavior: "auto" }),
+            textureAudit: () => WORLD.textureAudit,
+            launchShootingStar: () => {
+              if (activeTheme === "night" && !reduceMotion.matches) launchShootingStar();
+            },
+            metrics: () => ({
+              calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
+              textures: renderer.info.memory.textures, dpr: renderer.getPixelRatio(),
+              chapter: activeChapter, exact: rig.exact,
+              grass: WORLD.grass?.count || 0, stones: WORLD.stones?.count || 0,
+              terrainVertices: WORLD.terrain?.geometry.attributes.position.count || 0,
+              leaves: WORLD.leaves?.leaves.length || 0,
+              stars: WORLD.stars?.geometry.attributes.position.count || 0,
+              shootingStars: WORLD.shootingStars.length,
+              shootingStarsActive: WORLD.shootingStars.filter(shot => shot.active).length
+            })
+          };
         } catch (error) { fallback(error); }
       }
 
