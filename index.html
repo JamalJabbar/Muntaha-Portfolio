@@ -1,33 +1,39 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="night">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#edf0df">
+  <meta name="theme-color" id="theme-color" content="#070b12">
   <meta name="description"
     content="A scroll-controlled Three.js cybersecurity portfolio set inside a luminous imperial palace.">
   <title>Muntaha Attef — The Palace of Signals</title>
   <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f2ecd8'/%3E%3Cpath d='M10 31h44M16 25h32M22 20h20M13 36h38v13H13z' fill='none' stroke='%23a72d2b' stroke-width='4'/%3E%3Ccircle cx='32' cy='14' r='4' fill='%23bc8d35'/%3E%3C/svg%3E">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("palace-theme");
+      document.documentElement.dataset.theme = savedTheme === "light" ? "light" : "night";
+    } catch (_) { }
+  </script>
   <style>
     /*
       WORLD BIBLE — THE PALACE OF SIGNALS
       World sentence: travel from the outer Meridian Gate through an imperial cyber archive as
       education becomes operational experience, investigation craft, shipped projects, and an open invitation.
-      Interaction contract: native scroll owns camera/global time; pointer, touch, and keyboard inspect local seals.
+      Interaction contract: native scroll owns camera/global time; project details remain available through semantic controls.
 
       Scale: 1 unit = 1 metre; human reference = 1.7 units; 3-level detail hierarchy = silhouette/structure/accent.
       Topology: one continuous axial palace compound. Seams pass through gates, eaves, blossom veils, or water haze.
       Landscape: polar noise heightfield with slope/moisture color, GPU grass, shared-height stones, and garden trees.
-      Palette: rice paper #f3efdf, jade #315d50, cinnabar #a62f2d, roof gold #b9852e, ink #172321, sky #bcdde2.
+      Palette: moonless blue-black, smoke jade, cinnabar, lantern amber, bone, and cold starlight.
       Materials: matte vermilion lacquer, pale limestone, glazed ochre tile, jade glass, aged bronze, paper light.
-      Lighting: one warm sun/key, cool hemisphere fill, restrained lantern practicals, light depth fog; no dark grade.
+      Lighting: cool moon key, deep hemisphere fill, warm shoji practicals, strong lantern pools, and blue depth fog.
       Typography: editorial serif display + quiet sans utility; left/right alternating copy in real semantic HTML.
       Motion: 5.4 camera damping, <= .55 unit pointer parallax, 0.08 m/s petals, scrubbed DOM reveals.
 
       SCENE GRAPH
-      scene > worldRoot > environment / architecture / chapterSets / interactives / atmosphere
+      scene > worldRoot > environment / architecture / chapterSets / atmosphere
       DOM   > semantic story chapters / fixed navigation / chapter rail / Maomao guide / local detail panel
 
       ASSET LEDGER
@@ -349,6 +355,48 @@
       border-radius: 50%;
       background: #4d8364;
       box-shadow: 0 0 0 4px rgba(77, 131, 100, .13);
+    }
+
+    .theme-toggle {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-width: 92px;
+      height: 40px;
+      margin-left: 4px;
+      padding: 0 13px 0 11px;
+      border: 1px solid var(--line-strong);
+      background: rgba(249, 245, 229, .72);
+      color: var(--ink);
+      cursor: pointer;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      font-size: 8px;
+      font-weight: 700;
+      transition: color .28s, background .28s, border-color .28s, transform .28s var(--ease), box-shadow .28s;
+    }
+
+    .theme-toggle svg {
+      width: 19px;
+      height: 22px;
+      overflow: visible;
+      flex: 0 0 auto;
+    }
+
+    .theme-toggle .lantern-core {
+      fill: var(--cinnabar);
+      transition: fill .28s, filter .28s;
+    }
+
+    .theme-toggle:hover {
+      transform: translateY(-2px);
+      border-color: var(--cinnabar);
+    }
+
+    .theme-toggle:active {
+      transform: translateY(0) scale(.98);
     }
 
     #chapter-rail {
@@ -1266,6 +1314,29 @@
         gap: 12px;
       }
 
+      .availability {
+        display: none;
+      }
+
+      .theme-toggle {
+        min-width: 42px;
+        width: 42px;
+        padding: 0;
+        margin-left: auto;
+      }
+
+      .theme-toggle span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
       .chapter {
         padding-top: calc(var(--nav-h) + 38px);
         --chapter-height: 155svh !important;
@@ -1425,6 +1496,192 @@
         transition: none !important;
       }
     }
+
+    /* ============================================================= night theme
+       Cool moonlight keeps the palace silhouette legible while warm practical
+       light marks the processional path. The mode is deliberately tinted, not
+       flat black, so stone, lacquer, and foliage retain their material depth. */
+    html[data-theme="night"] {
+      color-scheme: dark;
+      --paper: oklch(0.15 0.019 244);
+      --paper-deep: oklch(0.105 0.017 246);
+      --ink: oklch(0.92 0.018 93);
+      --ink-soft: oklch(0.73 0.026 108);
+      --jade: oklch(0.69 0.075 163);
+      --jade-light: oklch(0.78 0.06 157);
+      --cinnabar: oklch(0.64 0.18 31);
+      --cinnabar-bright: oklch(0.72 0.18 40);
+      --gold: oklch(0.72 0.12 77);
+      --gold-light: oklch(0.84 0.12 82);
+      --line: oklch(0.84 0.025 102 / .13);
+      --line-strong: oklch(0.84 0.025 102 / .27);
+    }
+
+    html[data-theme="night"] {
+      scrollbar-color: var(--cinnabar) var(--paper-deep);
+    }
+
+    html[data-theme="night"] body {
+      background: var(--paper-deep);
+      color: var(--ink);
+    }
+
+    html[data-theme="night"] #world-canvas {
+      background: #060a12;
+    }
+
+    html[data-theme="night"] #fallback-world {
+      background:
+        linear-gradient(90deg, rgba(5, 9, 15, .95) 0%, rgba(5, 9, 15, .72) 43%, rgba(5, 9, 15, .18) 76%),
+        radial-gradient(circle at 58% 58%, rgba(255, 111, 42, .27), transparent 25%),
+        linear-gradient(0deg, rgba(4, 9, 15, .72), rgba(15, 29, 43, .28)),
+        url("Imperial Palace.jpg") center / cover no-repeat;
+      filter: saturate(.72) brightness(.66) contrast(1.16);
+    }
+
+    html[data-theme="night"] #paper-wash {
+      opacity: .82;
+      background:
+        radial-gradient(ellipse 55% 72% at 12% 45%, rgba(5, 9, 15, .91), rgba(5, 9, 15, .48) 54%, transparent 82%),
+        linear-gradient(0deg, rgba(3, 6, 11, .52), transparent 34%);
+    }
+
+    html[data-theme="night"] #grain {
+      opacity: .075;
+      mix-blend-mode: overlay;
+      background-image:
+        repeating-radial-gradient(circle at 17% 29%, rgba(206, 218, 211, .32) 0 .55px, transparent .8px 4px),
+        repeating-linear-gradient(104deg, rgba(191, 203, 213, .12) 0 1px, transparent 1px 8px);
+    }
+
+    html[data-theme="night"] #cloud-frame {
+      opacity: .62;
+      background:
+        radial-gradient(ellipse 26% 10% at 18% 92%, rgba(255, 113, 43, .17), transparent 72%),
+        radial-gradient(ellipse 28% 9% at 78% 88%, rgba(255, 147, 64, .12), transparent 74%),
+        radial-gradient(ellipse 34% 10% at 84% 16%, rgba(89, 127, 150, .15), transparent 74%);
+      filter: blur(10px);
+    }
+
+    html[data-theme="night"] .topbar.stuck {
+      background: rgba(6, 10, 17, .78);
+      border-color: var(--line);
+      backdrop-filter: blur(17px) saturate(1.08);
+    }
+
+    html[data-theme="night"] .availability i {
+      background: var(--gold-light);
+      box-shadow: 0 0 0 4px rgba(231, 177, 73, .11), 0 0 18px rgba(255, 139, 47, .34);
+    }
+
+    html[data-theme="night"] .theme-toggle {
+      background: rgba(13, 19, 27, .82);
+      border-color: rgba(231, 185, 94, .42);
+      color: var(--gold-light);
+      box-shadow: inset 0 0 18px rgba(255, 134, 40, .05), 0 0 24px rgba(255, 102, 32, .08);
+    }
+
+    html[data-theme="night"] .theme-toggle .lantern-core {
+      fill: #ff6b2d;
+      filter: drop-shadow(0 0 4px rgba(255, 105, 36, .95)) drop-shadow(0 0 10px rgba(255, 105, 36, .62));
+    }
+
+    html[data-theme="night"] .theme-toggle:hover {
+      background: rgba(28, 24, 25, .94);
+      border-color: var(--gold);
+      box-shadow: inset 0 0 20px rgba(255, 134, 40, .08), 0 0 28px rgba(255, 102, 32, .16);
+    }
+
+    html[data-theme="night"] #chapter-rail button::before {
+      background: rgba(223, 231, 224, .28);
+    }
+
+    html[data-theme="night"] #progress-track {
+      background: rgba(223, 231, 224, .06);
+    }
+
+    html[data-theme="night"] #maomao-guide img {
+      filter: saturate(.72) brightness(.78) drop-shadow(0 22px 38px rgba(1, 4, 8, .72));
+    }
+
+    html[data-theme="night"] #maomao-speech,
+    html[data-theme="night"] #maomao-speech::after {
+      background: rgba(12, 18, 25, .94);
+      border-color: var(--line-strong);
+    }
+
+    html[data-theme="night"] #detail-panel {
+      background: rgba(10, 15, 22, .97);
+      box-shadow: 0 34px 90px rgba(0, 3, 8, .66), 0 0 36px rgba(255, 106, 36, .06);
+    }
+
+    html[data-theme="night"] .chapter::before {
+      background: radial-gradient(ellipse 54% 52% at var(--scrim-x, 20%) 44%, rgba(5, 9, 15, .92), rgba(5, 9, 15, .56) 57%, transparent 100%);
+    }
+
+    html[data-theme="night"] .chapter-mark {
+      color: rgba(223, 66, 48, .105);
+      text-shadow: 0 0 44px rgba(224, 62, 32, .05);
+    }
+
+    html[data-theme="night"] .timeline article::before {
+      background: var(--paper-deep);
+    }
+
+    html[data-theme="night"] .skill-strip span {
+      background: rgba(13, 22, 27, .72);
+    }
+
+    html[data-theme="night"] .method-grid article {
+      background: rgba(10, 16, 23, .91);
+    }
+
+    html[data-theme="night"] .project-card {
+      background: rgba(10, 16, 23, .88);
+      box-shadow: inset 0 1px rgba(232, 200, 132, .025);
+    }
+
+    html[data-theme="night"] .project-card:hover,
+    html[data-theme="night"] .project-card:focus-visible,
+    html[data-theme="night"] .project-card[aria-expanded="true"] {
+      background: rgba(24, 21, 23, .97);
+      box-shadow: 0 14px 38px rgba(1, 4, 9, .36), inset 0 0 24px rgba(255, 104, 35, .055);
+    }
+
+    html[data-theme="night"] .project-seal {
+      color: oklch(0.92 0.045 86);
+      border-color: rgba(250, 210, 128, .56);
+      box-shadow: 0 0 18px rgba(231, 62, 31, .14);
+    }
+
+    html[data-theme="night"] .contact-card {
+      background: rgba(10, 16, 23, .9);
+    }
+
+    html[data-theme="night"] .contact-links a {
+      background: oklch(0.35 0.06 163);
+      border-color: oklch(0.58 0.075 163);
+      color: oklch(0.93 0.018 93);
+    }
+
+    html[data-theme="night"] .contact-links a.alt {
+      background: transparent;
+      color: var(--jade-light);
+    }
+
+    html[data-theme="night"] .fg-el>img {
+      filter: saturate(.68) brightness(.66) contrast(1.07) drop-shadow(0 24px 34px rgba(1, 4, 8, .42));
+    }
+
+    @media (max-width: 900px) {
+      html[data-theme="night"] .chapter::before {
+        background: radial-gradient(ellipse 76% 49% at 20% 42%, rgba(5, 9, 15, .96), rgba(5, 9, 15, .68) 61%, transparent 100%);
+      }
+
+      html[data-theme="night"] .chapter.right::before {
+        background: radial-gradient(ellipse 78% 49% at 80% 42%, rgba(5, 9, 15, .96), rgba(5, 9, 15, .68) 61%, transparent 100%);
+      }
+    }
   </style>
 </head>
 
@@ -1445,7 +1702,7 @@
 
   <canvas id="world-canvas" aria-hidden="true"></canvas>
   <div id="fallback-world" role="img"
-    aria-label="A sunlit Chinese imperial palace beside a pale stone bridge and water channel."></div>
+    aria-label="A moonlit Chinese imperial palace beneath a star-filled sky, with glowing lanterns along the processional path."></div>
   <div id="paper-wash"></div>
   <div id="cloud-frame"></div>
   <div id="flower-sky" aria-hidden="true"></div>
@@ -1470,6 +1727,15 @@
       <a href="#contact">Contact</a>
     </nav>
     <div class="availability"><i></i><span>Open to opportunities</span></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="true"
+      aria-label="Switch to daylight theme" title="Switch to daylight theme">
+      <svg viewBox="0 0 20 24" fill="none" aria-hidden="true">
+        <path d="M6 1.5h8M4.5 5h11M5.5 4.5 4 8v8l2 3.5h8L16 16V8l-1.5-3.5M3 9h14M3 15h14M7 19.5V22m6-2.5V22M5 22h10"
+          stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" />
+        <path class="lantern-core" d="M5.25 9.25h9.5v5.5h-9.5z" />
+      </svg>
+      <span id="theme-label">Night</span>
+    </button>
   </header>
 
   <nav id="chapter-rail" aria-label="Story chapters"></nav>
@@ -1495,7 +1761,7 @@
       <div class="chapter-copy">
         <p class="eyebrow">Chapter 00 · Meridian Gate</p>
         <h1 class="display" id="title-threshold">Guard the realm.<br><span class="accent">Read the signs.</span></h1>
-        <p class="lede">A cybersecurity portfolio told as a journey through a sunlit imperial archive—where patient
+        <p class="lede">A cybersecurity portfolio told as a journey through a lantern-lit imperial archive, where patient
           observation, precise defense, and calm response protect every court within.</p>
         <div class="proof-row" aria-label="Career highlights">
           <div class="proof"><b>4+</b><span>Years learning</span></div>
@@ -1687,6 +1953,7 @@
       const coarsePointer = matchMedia("(pointer: coarse)");
       const params = new URLSearchParams(location.search);
       const DEBUG = params.has("debug");
+      let activeTheme = document.documentElement.dataset.theme === "light" ? "light" : "night";
       if (DEBUG) document.documentElement.classList.add("debug");
 
       const CHAPTERS = [
@@ -1694,47 +1961,47 @@
           id: "threshold", name: "Meridian Gate", scrollWeight: 1.2,
           beat: "Enter a guarded imperial archive.", landmark: "meridian-gate",
           camera: { p: [0, 8.5, 52], t: [0, 6.1, -18], fov: 40, mobile: { p: [0, 11.2, 64], t: [0, 6.6, -18], fov: 49 } },
-          world: { fog: .0065, key: 2.55, petals: .25, seal: 0, sky: 0xbcdde2 },
+          world: { fog: .0065, key: 2.55, petals: .25, sky: 0xbcdde2 },
           guide: "A quiet system reveals itself to anyone patient enough to observe."
         },
         {
           id: "education", name: "Academy Court", scrollWeight: 1.5,
           beat: "Foundations become a disciplined practice.", landmark: "academy-wing",
           camera: { p: [-13.5, 4.6, 11.8], t: [-7, 4.1, -21], fov: 43, mobile: { p: [-9.5, 7.8, 20], t: [-6, 4.6, -21], fov: 50 } },
-          world: { fog: .0078, key: 2.35, petals: .38, seal: 0, sky: 0xc8e2df },
+          world: { fog: .0078, key: 2.35, petals: .38, sky: 0xc8e2df },
           guide: "Every antidote begins as a list of ingredients. Foundations matter."
         },
         {
           id: "experience", name: "Hall of Vigilance", scrollWeight: 1.65,
           beat: "Operations turn telemetry into decisions.", landmark: "operations-court",
           camera: { p: [12.2, 3.8, 1.5], t: [1.8, 5.6, -30], fov: 42, mobile: { p: [8.4, 8.1, 8], t: [1, 5.8, -30], fov: 50 } },
-          world: { fog: .009, key: 2.15, petals: .28, seal: .2, sky: 0xb8d8d5 },
+          world: { fog: .009, key: 2.15, petals: .28, sky: 0xb8d8d5 },
           guide: "Noise is not danger. Find the signal that changes the diagnosis."
         },
         {
           id: "research", name: "Apothecary Garden", scrollWeight: 1.5,
           beat: "Investigation follows evidence through the garden.", landmark: "lotus-pavilion",
           camera: { p: [-14.2, 5.2, -14], t: [7.5, 3.8, -27], fov: 45, mobile: { p: [-10.5, 8.6, -8], t: [5, 4.2, -28], fov: 52 } },
-          world: { fog: .0105, key: 1.95, petals: .72, seal: .45, sky: 0xd3e2d8 },
+          world: { fog: .0105, key: 1.95, petals: .72, sky: 0xd3e2d8 },
           guide: "Test the obvious explanation twice. Elegant stories can still be wrong."
         },
         {
           id: "projects", name: "Project Seals", scrollWeight: 1.9,
           beat: "Working systems become inspectable proof.", landmark: "main-audience-hall",
           camera: { p: [8.5, 4.3, -25], t: [0, 7.2, -43], fov: 39, mobile: { p: [6.8, 9.4, -18], t: [0, 7, -43], fov: 48 } },
-          world: { fog: .0085, key: 2.3, petals: .6, seal: 1, sky: 0xc2ddd5 },
+          world: { fog: .0085, key: 2.3, petals: .6, sky: 0xc2ddd5 },
           guide: "A project is a claim with evidence attached. Open a seal and inspect it."
         },
         {
           id: "contact", name: "Golden Roof", scrollWeight: 1.35,
           beat: "The route rises into an open horizon.", landmark: "golden-roofline",
           camera: { p: [0, 24, -5], t: [0, 6, -44], fov: 52, mobile: { p: [0, 28, 1], t: [0, 7, -44], fov: 58 } },
-          world: { fog: .006, key: 2.8, petals: .2, seal: .35, sky: 0xe3d7bd },
+          world: { fog: .006, key: 2.8, petals: .2, sky: 0xe3d7bd },
           guide: "The final diagnosis is simple: this path should lead to a conversation."
         }
       ];
 
-      const SKY_STATES = [
+      const DAY_SKY_STATES = [
         [0x6d96a8, 0x8fb8c3, 0xbcdde2, 0xdce9df, 0xeee5cb, 0xf5eddd],
         [0x789da9, 0xa1c2c5, 0xc8e2df, 0xe4ecdc, 0xf0e5c8, 0xf6ecda],
         [0x668d9b, 0x8fb4b7, 0xb8d8d5, 0xd8e6d6, 0xeadfc0, 0xf2e6d1],
@@ -1742,6 +2009,26 @@
         [0x73969d, 0x9ebdb9, 0xc2ddd5, 0xe2e9d9, 0xecd9ba, 0xf3e2cb],
         [0x8c9a9c, 0xb7b9ae, 0xe3d7bd, 0xf0ddbd, 0xe7bd8c, 0xd99a6f]
       ];
+
+      const NIGHT_SKY_STATES = [
+        [0x02050a, 0x050a12, 0x091522, 0x102130, 0x172b38, 0x0b121b],
+        [0x03060b, 0x060d16, 0x0b1825, 0x142837, 0x1b3040, 0x0c151e],
+        [0x02050a, 0x050b13, 0x08141f, 0x102433, 0x192e3c, 0x0a121a],
+        [0x03060b, 0x070e18, 0x0c1927, 0x162838, 0x223643, 0x101720],
+        [0x02050a, 0x060c14, 0x0a1723, 0x122635, 0x1d3442, 0x0d151e],
+        [0x04060b, 0x0a1019, 0x111c29, 0x1c2d3a, 0x3b3030, 0x16151a]
+      ];
+
+      const NIGHT_WORLD_STATES = [
+        { fog: .0104, key: 1.42, petals: .25, sky: 0x050a12 },
+        { fog: .0114, key: 1.35, petals: .38, sky: 0x07101a },
+        { fog: .0122, key: 1.28, petals: .28, sky: 0x050b13 },
+        { fog: .0132, key: 1.2, petals: .72, sky: 0x08111c },
+        { fog: .0118, key: 1.32, petals: .6, sky: 0x060d16 },
+        { fog: .0098, key: 1.48, petals: .2, sky: 0x0b1018 }
+      ];
+
+      const MOON_POSITION = [32, 28, -164];
 
       const PROJECTS = [
         { seal: "J", title: "Jade Sentinel", copy: "A streaming detection lab that normalizes endpoint and identity events, applies Sigma-inspired rules, and explains every alert through a reproducible evidence trail. Placeholder outcome: 38% less noisy triage." },
@@ -1753,7 +2040,8 @@
         canvas: $("#world-canvas"), preloader: $("#preloader"), preFill: $("#pre-fill"),
         prePct: $("#pre-pct"), preLabel: $("#pre-label"), topbar: $("#topbar"),
         rail: $("#chapter-rail"), readout: $("#chapter-readout"), guide: $("#maomao-guide"),
-        speech: $("#maomao-speech"), detail: $("#detail-panel"), debug: $("#debug-panel")
+        speech: $("#maomao-speech"), detail: $("#detail-panel"), debug: $("#debug-panel"),
+        themeToggle: $("#theme-toggle"), themeLabel: $("#theme-label"), themeColor: $("#theme-color")
       };
 
       const sections = $$("[data-cam]");
@@ -1825,7 +2113,7 @@
         colophonObserver.observe(colophon);
       }
 
-      function openDetail(index, source = "dom") {
+      function openDetail(index) {
         const project = PROJECTS[index];
         if (!project) return;
         $("#detail-seal").textContent = project.seal;
@@ -1834,16 +2122,13 @@
         dom.detail.classList.add("open");
         dom.detail.setAttribute("aria-hidden", "false");
         $$(".project-card").forEach((card, i) => card.setAttribute("aria-expanded", String(i === index)));
-        setSealState(index, "active");
-        if (source === "dom") setTimeout(() => $(".close", dom.detail).focus({ preventScroll: true }), 120);
+        setTimeout(() => $(".close", dom.detail).focus({ preventScroll: true }), 120);
       }
 
       function closeDetail() {
         dom.detail.classList.remove("open");
         dom.detail.setAttribute("aria-hidden", "true");
         $$(".project-card").forEach(card => card.setAttribute("aria-expanded", "false"));
-        if (WORLD.seals) WORLD.seals.forEach(item => item.state = "idle");
-        hoveredSeal = -1;
       }
 
       $$(".project-card").forEach((card, index) => card.addEventListener("click", () => openDetail(index)));
@@ -1862,7 +2147,10 @@
           const pieces = $$(".eyebrow, .display, .lede, .proof-row, .timeline, .skill-strip, .method-grid, .project-stack, .contact-card", copy);
           if (!reduceMotion.matches) {
             if (index === 0) {
-              gsap.fromTo(pieces, { y: 34, opacity: 0 }, { y: 0, opacity: 1, stagger: .08, duration: .9, delay: .25, ease: "power3.out" });
+              // The preloader already supplies the opening reveal. Keep the hero
+              // in its final state so a throttled/background GSAP ticker can
+              // never strand the primary introduction at opacity: 0.
+              gsap.set(pieces, { y: 0, opacity: 1 });
               return;
             }
             gsap.fromTo(pieces, { y: 42, opacity: 0 }, {
@@ -1948,11 +2236,32 @@
       }
 
       const WORLD = {
-        root: null, environment: null, architecture: null, chapterSets: null, interactives: null,
-        atmosphere: null, materials: {}, seals: [], petals: null, clouds: [], lanterns: [],
-        water: null, key: null, sunDisc: null, textureSets: {}, textureAudit: {},
+        root: null, environment: null, architecture: null, chapterSets: null,
+        atmosphere: null, materials: {}, leaves: null, clouds: [], lanterns: [],
+        water: null, key: null, hemi: null, rim: null, moonLight: null, sunDisc: null, moonHalo: null, stars: null, lanternPoolMesh: null,
+        hallLights: [], windowGlows: [], windowGlowMap: null, celestialMaps: null,
+        textureSets: {}, textureAudit: {},
         terrain: null, grass: null, stones: null, sky: null, skyCanvas: null, skyTexture: null,
         mountains: [], trees: [], foliageMaterials: []
+      };
+
+      const MATERIAL_PALETTES = {
+        light: {
+          stone: 0xddd6c8, stoneDark: 0x8b9288, wall: 0xc58f83, wallDark: 0x90605b,
+          rearWall: 0xf5ddd4, roof: 0xe0bd77, roofEdge: 0xe0b954, jade: 0x315d50,
+          jadeBright: 0x77a88d, wood: 0x70443a, path: 0xf2eee6, courtyard: 0xe3d4b7,
+          land: 0xffffff, mountain: 0xffffff, landStone: 0xffffff, grass: 0xffffff,
+          bronze: 0x80622d, bark: 0x8a725f, foliage: 0x496a4e, blossom: 0xd98d98,
+          leafGreen: 0xffffff, leafBlossom: 0xffffff, water: 0x72a9a0, shadow: 0x6a7567
+        },
+        night: {
+          stone: 0x7b8084, stoneDark: 0x333a3f, wall: 0x743b3a, wallDark: 0x451f22,
+          rearWall: 0x7f4b49, roof: 0x79612f, roofEdge: 0xb58a36, jade: 0x173c37,
+          jadeBright: 0x3f806c, wood: 0x281719, path: 0x62686c, courtyard: 0x45403d,
+          land: 0x53625b, mountain: 0x59656c, landStone: 0x59605f, grass: 0x53654d,
+          bronze: 0x9b7030, bark: 0x49312b, foliage: 0x203b31, blossom: 0x783f4a,
+          leafGreen: 0x667c68, leafBlossom: 0x94606b, water: 0x1d4652, shadow: 0x111820
+        }
       };
       const TEXTURE_MANIFEST = {
         stone: { url: "assets/textures/palace-stone.webp", tileScale: 3.4, dataSize: 512, bumpContrast: 1.18, bumpScale: .075, roughBase: .79, roughLuma: .16, roughEdge: .42 },
@@ -1964,12 +2273,107 @@
         courtyard: { url: "assets/textures/courtyard-earth-stone-v2.webp", tileScale: 8.5, mirror: true, dataSize: 512, bumpContrast: 1.68, bumpScale: .19, roughBase: .88, roughLuma: .22, roughEdge: .6 }
       };
       let renderer, scene, camera, curveP, curveT, animationFrame = 0, lastTime = 0, runtime = 0;
-      let quality = innerWidth < 700 ? { dpr: 1.25, shadows: 1024, petals: 170 } : { dpr: 1.65, shadows: 1536, petals: 340 };
+      let quality = innerWidth < 700 ? { dpr: 1.25, shadows: 1024 } : { dpr: 1.65, shadows: 1536 };
       let slowFrames = 0;
-      let raycaster = null;
-      let pointer = null;
-      let pointerDirty = false;
-      let hoveredSeal = -1;
+
+      function applySceneTheme() {
+        const night = activeTheme === "night";
+        const palette = MATERIAL_PALETTES[activeTheme];
+        Object.entries(palette).forEach(([name, color]) => {
+          if (WORLD.materials[name]?.color) WORLD.materials[name].color.setHex(color);
+        });
+
+        if (WORLD.materials.paper) WORLD.materials.paper.color.setHex(night ? 0xff8b3d : 0xffcc82);
+        if (WORLD.materials.shoji) {
+          WORLD.materials.shoji.color.setHex(night ? 0xff9a4e : 0x695346);
+          WORLD.materials.shoji.emissive.setHex(night ? 0xff6c2f : 0x29170e);
+          WORLD.materials.shoji.emissiveIntensity = night ? 1.35 : .04;
+        }
+        if (WORLD.materials.jadeBright) {
+          WORLD.materials.jadeBright.emissive.setHex(night ? 0x1f594b : 0x163a2c);
+          WORLD.materials.jadeBright.emissiveIntensity = night ? .42 : .2;
+        }
+        WORLD.foliageMaterials.forEach(material => {
+          material.emissiveIntensity = night ? .1 : (material.name.includes("blossom") ? .24 : .22);
+        });
+
+        if (renderer) renderer.toneMappingExposure = night ? 1.14 : 1.07;
+        if (WORLD.hemi) {
+          WORLD.hemi.color.setHex(night ? 0x668ea3 : 0xf4fff9);
+          WORLD.hemi.groundColor.setHex(night ? 0x06080c : 0xb58b65);
+          WORLD.hemi.intensity = night ? .42 : 1.35;
+        }
+        if (WORLD.key) {
+          WORLD.key.color.setHex(night ? 0xc9e7f5 : 0xffe2ad);
+          WORLD.key.position.set(...(night ? MOON_POSITION : [-18, 32, 18]));
+        }
+        if (WORLD.rim) {
+          WORLD.rim.color.setHex(night ? 0x527b99 : 0xb9dfdc);
+          WORLD.rim.intensity = night ? .68 : .75;
+        }
+        if (WORLD.moonLight) {
+          WORLD.moonLight.intensity = night ? (coarsePointer.matches ? 1.65 : 2.25) : 0;
+          WORLD.moonLight.distance = night ? 240 : 0;
+          WORLD.moonLight.position.set(...MOON_POSITION);
+        }
+
+        if (WORLD.stars) WORLD.stars.material.opacity = night ? .92 : 0;
+        if (WORLD.sunDisc && WORLD.celestialMaps) {
+          WORLD.sunDisc.material.map = night ? WORLD.celestialMaps.night : WORLD.celestialMaps.day;
+          WORLD.sunDisc.material.color.setHex(night ? 0xffffff : 0xffe0a2);
+          WORLD.sunDisc.material.opacity = night ? .98 : .85;
+          WORLD.sunDisc.position.set(...(night ? MOON_POSITION : [-36, 31, -112]));
+          WORLD.sunDisc.scale.setScalar(night ? 18 : 19);
+          WORLD.sunDisc.material.needsUpdate = true;
+        }
+        if (WORLD.moonHalo) {
+          WORLD.moonHalo.visible = night;
+          WORLD.moonHalo.material.opacity = night ? .58 : 0;
+          WORLD.moonHalo.position.set(...MOON_POSITION);
+          WORLD.moonHalo.scale.setScalar(40);
+        }
+        WORLD.clouds.forEach(cloud => {
+          cloud.material.color.setHex(night ? 0x668298 : 0xffffff);
+          cloud.material.opacity = night ? .13 : .44;
+        });
+
+        WORLD.lanterns.forEach(lantern => {
+          lantern.baseIntensity = night ? (coarsePointer.matches ? 2.35 : 3.4) : (coarsePointer.matches ? .48 : .72);
+          lantern.baseGlowOpacity = night ? .68 : .21;
+          lantern.light.distance = (night ? 10.5 : 5.2) * lantern.scale;
+          lantern.glow.scale.setScalar(night ? 3.7 : 2.35);
+        });
+        if (WORLD.lanternPoolMesh) WORLD.lanternPoolMesh.material.opacity = night ? .36 : .055;
+        WORLD.hallLights.forEach(light => {
+          light.userData.baseIntensity = night ? light.userData.nightIntensity : .08;
+          light.distance = night ? light.userData.nightDistance : 5;
+        });
+        WORLD.windowGlows.forEach(glow => {
+          glow.material.opacity = night ? glow.userData.nightOpacity : .025;
+        });
+      }
+
+      function setTheme(theme, persist = true) {
+        activeTheme = theme === "light" ? "light" : "night";
+        const night = activeTheme === "night";
+        document.documentElement.dataset.theme = activeTheme;
+        dom.themeToggle?.setAttribute("aria-pressed", String(night));
+        dom.themeToggle?.setAttribute("aria-label", night ? "Switch to daylight theme" : "Switch to night theme");
+        if (dom.themeToggle) dom.themeToggle.title = night ? "Switch to daylight theme" : "Switch to night theme";
+        if (dom.themeLabel) dom.themeLabel.textContent = night ? "Night" : "Day";
+        if (dom.themeColor) dom.themeColor.content = night ? "#070b12" : "#edf0df";
+        if (persist) {
+          try { localStorage.setItem("palace-theme", activeTheme); } catch (_) { }
+        }
+        applySceneTheme();
+        if (renderer && scene && camera && WORLD.sunDisc) {
+          updateWorld(0);
+          renderer.render(scene, camera);
+        }
+      }
+
+      dom.themeToggle?.addEventListener("click", () => setTheme(activeTheme === "night" ? "light" : "night"));
+      setTheme(activeTheme, false);
 
       function canvasTexture(size, painter, repeat = false) {
         const canvas = document.createElement("canvas");
@@ -2076,6 +2480,72 @@
         });
       }
 
+      function moonTexture() {
+        return canvasTexture(512, (ctx, size) => {
+          ctx.clearRect(0, 0, size, size);
+          const radius = size * .43;
+          const disc = ctx.createRadialGradient(size * .42, size * .35, size * .02, size / 2, size / 2, radius);
+          disc.addColorStop(0, "rgba(255,255,247,1)");
+          disc.addColorStop(.52, "rgba(245,246,232,1)");
+          disc.addColorStop(.84, "rgba(220,231,230,1)");
+          disc.addColorStop(1, "rgba(181,204,216,1)");
+          ctx.fillStyle = disc;
+          ctx.beginPath(); ctx.arc(size / 2, size / 2, radius, 0, Math.PI * 2); ctx.fill();
+          ctx.save();
+          ctx.beginPath(); ctx.arc(size / 2, size / 2, radius * .985, 0, Math.PI * 2); ctx.clip();
+          let seed = 731;
+          const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+          for (let i = 0; i < 44; i++) {
+            const angle = random() * Math.PI * 2;
+            const distance = Math.sqrt(random()) * radius * .82;
+            const x = size / 2 + Math.cos(angle) * distance;
+            const y = size / 2 + Math.sin(angle) * distance;
+            const r = size * (.008 + random() * .035);
+            const crater = ctx.createRadialGradient(x - r * .25, y - r * .2, .5, x, y, r);
+            crater.addColorStop(0, `rgba(255,255,246,${.08 + random() * .08})`);
+            crater.addColorStop(.62, `rgba(107,132,145,${.08 + random() * .12})`);
+            crater.addColorStop(1, "rgba(82,111,128,0)");
+            ctx.fillStyle = crater; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+          }
+          [
+            [.39, .38, .14, .09, -.2], [.58, .47, .1, .16, .3], [.43, .63, .17, .1, .1],
+            [.64, .65, .08, .06, -.4], [.3, .56, .07, .11, .25]
+          ].forEach(([x, y, rx, ry, rotation], index) => {
+            ctx.fillStyle = `rgba(91,119,132,${.055 + index * .012})`;
+            ctx.beginPath(); ctx.ellipse(size * x, size * y, size * rx, size * ry, rotation, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.restore();
+          ctx.strokeStyle = "rgba(244,251,251,.88)";
+          ctx.lineWidth = size * .008;
+          ctx.beginPath(); ctx.arc(size / 2, size / 2, radius * .985, 0, Math.PI * 2); ctx.stroke();
+        });
+      }
+
+      function moonHaloTexture() {
+        return canvasTexture(256, (ctx, size) => {
+          ctx.clearRect(0, 0, size, size);
+          const halo = ctx.createRadialGradient(size / 2, size / 2, size * .08, size / 2, size / 2, size / 2);
+          halo.addColorStop(0, "rgba(236,250,255,.98)");
+          halo.addColorStop(.18, "rgba(207,235,249,.72)");
+          halo.addColorStop(.42, "rgba(164,211,238,.28)");
+          halo.addColorStop(.72, "rgba(116,181,222,.09)");
+          halo.addColorStop(1, "rgba(94,158,205,0)");
+          ctx.fillStyle = halo; ctx.fillRect(0, 0, size, size);
+        });
+      }
+
+      function starTexture() {
+        return canvasTexture(64, (ctx, size) => {
+          ctx.clearRect(0, 0, size, size);
+          const glow = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+          glow.addColorStop(0, "rgba(247,244,218,1)");
+          glow.addColorStop(.12, "rgba(215,231,242,.96)");
+          glow.addColorStop(.42, "rgba(172,207,229,.28)");
+          glow.addColorStop(1, "rgba(132,181,212,0)");
+          ctx.fillStyle = glow; ctx.fillRect(0, 0, size, size);
+        });
+      }
+
       function cloudTexture() {
         return canvasTexture(256, (ctx, size) => {
           ctx.clearRect(0, 0, size, size);
@@ -2086,12 +2556,32 @@
         });
       }
 
-      function petalTexture() {
-        return canvasTexture(64, (ctx) => {
-          ctx.translate(32, 32); ctx.rotate(-.45);
-          const gradient = ctx.createLinearGradient(-14, -18, 14, 18);
-          gradient.addColorStop(0, "#fff1ee"); gradient.addColorStop(1, "#d9798a");
-          ctx.fillStyle = gradient; ctx.beginPath(); ctx.ellipse(0, 0, 11, 22, .15, 0, Math.PI * 2); ctx.fill();
+      function fallingLeafTexture() {
+        return canvasTexture(128, (ctx) => {
+          // A smooth, lanceolate Chinese-olive silhouette: tapered at both ends,
+          // slightly asymmetric, and narrow enough to read clearly while tumbling.
+          ctx.beginPath();
+          ctx.moveTo(64, 119);
+          ctx.bezierCurveTo(64, 111, 64, 104, 63, 98);
+          ctx.bezierCurveTo(51, 91, 41, 80, 37, 66);
+          ctx.bezierCurveTo(31, 47, 40, 29, 65, 9);
+          ctx.bezierCurveTo(88, 31, 97, 49, 91, 67);
+          ctx.bezierCurveTo(87, 82, 77, 92, 66, 99);
+          ctx.bezierCurveTo(65, 106, 65, 113, 65, 119);
+          ctx.closePath();
+          ctx.fillStyle = "#fff";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(178,188,178,.72)";
+          ctx.lineWidth = 1.6;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(64.5, 112);
+          ctx.quadraticCurveTo(63, 68, 65, 20);
+          [[64, 44, 48, 35], [64, 57, 42, 48], [64, 70, 44, 63], [64, 82, 51, 77], [64, 43, 80, 34], [64, 56, 87, 47], [64, 69, 85, 62], [64, 81, 77, 76]].forEach(points => {
+            ctx.moveTo(points[0], points[1]);
+            ctx.lineTo(points[2], points[3]);
+          });
+          ctx.stroke();
         });
       }
 
@@ -2164,31 +2654,27 @@
         renderer = new THREE.WebGLRenderer({ canvas: dom.canvas, antialias: !coarsePointer.matches, alpha: false, powerPreference: "high-performance" });
         renderer.outputEncoding = THREE.sRGBEncoding;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.07;
+        renderer.toneMappingExposure = activeTheme === "night" ? 1.14 : 1.07;
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.setPixelRatio(Math.min(devicePixelRatio || 1, quality.dpr));
         renderer.setSize(innerWidth, innerHeight, false);
 
+        const initialWorld = activeTheme === "night" ? NIGHT_WORLD_STATES[0] : CHAPTERS[0].world;
         scene = new THREE.Scene();
-        scene.background = new THREE.Color(CHAPTERS[0].world.sky);
-        scene.fog = new THREE.FogExp2(0xcadfd6, CHAPTERS[0].world.fog);
+        scene.background = new THREE.Color(initialWorld.sky);
+        scene.fog = new THREE.FogExp2(initialWorld.sky, initialWorld.fog);
         camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, .15, 330);
-        camera.layers.enable(1);
-        raycaster = new THREE.Raycaster();
-        raycaster.layers.set(1);
-        pointer = new THREE.Vector2(2, 2);
-
         WORLD.root = new THREE.Group(); WORLD.root.name = "world";
         WORLD.environment = new THREE.Group(); WORLD.environment.name = "environment";
         WORLD.architecture = new THREE.Group(); WORLD.architecture.name = "architecture";
         WORLD.chapterSets = new THREE.Group(); WORLD.chapterSets.name = "chapter-sets";
-        WORLD.interactives = new THREE.Group(); WORLD.interactives.name = "interactives";
         WORLD.atmosphere = new THREE.Group(); WORLD.atmosphere.name = "atmosphere";
-        WORLD.root.add(WORLD.environment, WORLD.architecture, WORLD.chapterSets, WORLD.interactives, WORLD.atmosphere);
+        WORLD.root.add(WORLD.environment, WORLD.architecture, WORLD.chapterSets, WORLD.atmosphere);
         scene.add(WORLD.root);
         await buildMaterials();
         buildLights();
+        applySceneTheme();
         buildCurves();
         dom.canvas.addEventListener("webglcontextlost", onContextLost, false);
       }
@@ -2220,6 +2706,7 @@
           grass: grassMaterial(),
           bronze: new THREE.MeshStandardMaterial({ color: 0x80622d, roughness: .38, metalness: .75 }),
           paper: new THREE.MeshBasicMaterial({ color: 0xffcc82, toneMapped: false }),
+          shoji: new THREE.MeshStandardMaterial({ name: "lantern-lit-shoji", color: 0xff9a4e, emissive: 0xff6c2f, emissiveIntensity: 1.35, roughness: .92, metalness: 0 }),
           bark: new THREE.MeshStandardMaterial({ name: "aged-tree-bark", color: 0x8a725f, map: barkMap, roughness: .96, metalness: 0 }),
           foliage: new THREE.MeshStandardMaterial({ color: 0x496a4e, roughness: .9, side: THREE.DoubleSide }),
           blossom: new THREE.MeshStandardMaterial({ color: 0xd98d98, roughness: .8, side: THREE.DoubleSide }),
@@ -2231,8 +2718,8 @@
       }
 
       function buildLights() {
-        const hemi = new THREE.HemisphereLight(0xf4fff9, 0xb58b65, 1.35);
-        scene.add(hemi);
+        WORLD.hemi = new THREE.HemisphereLight(0xf4fff9, 0xb58b65, 1.35);
+        scene.add(WORLD.hemi);
         WORLD.key = new THREE.DirectionalLight(0xffe2ad, 2.55);
         WORLD.key.position.set(-18, 32, 18);
         WORLD.key.castShadow = true;
@@ -2242,7 +2729,13 @@
         WORLD.key.shadow.camera.near = 1; WORLD.key.shadow.camera.far = 110;
         WORLD.key.shadow.bias = -.00035; WORLD.key.shadow.normalBias = .025;
         scene.add(WORLD.key);
-        const rim = new THREE.DirectionalLight(0xb9dfdc, .75); rim.position.set(22, 18, -35); scene.add(rim);
+        WORLD.rim = new THREE.DirectionalLight(0xb9dfdc, .75);
+        WORLD.rim.position.set(22, 18, -35);
+        scene.add(WORLD.rim);
+        WORLD.moonLight = new THREE.PointLight(0xd4edff, 0, 240, 1.1);
+        WORLD.moonLight.name = "full-moon-radiance";
+        WORLD.moonLight.position.set(...MOON_POSITION);
+        scene.add(WORLD.moonLight);
       }
 
       function applyBoxUVs(geometry, tileScale = 1) {
@@ -2331,9 +2824,31 @@
         for (let i = 0; i < doorCount; i++) {
           const px = lerp(-width * .33, width * .33, doorCount === 1 ? 0 : i / (doorCount - 1));
           addBox(group, [1.35, height * .66, .10], [px, 1 + height * .38, depth * .376], WORLD.materials.wood, false, false);
+          addBox(group, [1.13, height * .55, .025], [px, 1 + height * .39, depth * .433], WORLD.materials.shoji, false, false);
           const bars = new THREE.InstancedMesh(new THREE.BoxGeometry(.055, height * .58, .07), WORLD.materials.roofEdge, 3);
           const m = new THREE.Matrix4();[-.38, 0, .38].forEach((offset, j) => { m.makeTranslation(px + offset, 1 + height * .39, depth * .438); bars.setMatrixAt(j, m); }); group.add(bars);
         }
+        if (!WORLD.windowGlowMap) WORLD.windowGlowMap = glowTexture("255,105,34");
+        const isMainHall = name === "main-audience-hall";
+        const isGate = name === "meridian-gate";
+        const windowGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: WORLD.windowGlowMap, color: 0xff6d2d, transparent: true, depthWrite: false,
+          fog: false, toneMapped: false, blending: THREE.AdditiveBlending,
+          opacity: activeTheme === "night" ? (isMainHall ? .28 : isGate ? .24 : .15) : .025
+        }));
+        windowGlow.position.set(0, 1 + height * .42, depth * .52);
+        windowGlow.scale.set(width * .76, height * 2.35, 1);
+        windowGlow.userData.nightOpacity = isMainHall ? .28 : isGate ? .24 : .15;
+        windowGlow.renderOrder = 2;
+        group.add(windowGlow);
+        WORLD.windowGlows.push(windowGlow);
+
+        const hallLight = new THREE.PointLight(0xff7a32, 0, isMainHall ? 19 : isGate ? 15 : 11, 2);
+        hallLight.position.set(0, 1 + height * .38, depth * .64);
+        hallLight.userData.nightIntensity = isMainHall ? 2.7 : isGate ? 2.2 : 1.45;
+        hallLight.userData.nightDistance = isMainHall ? 19 : isGate ? 15 : 11;
+        group.add(hallLight);
+        WORLD.hallLights.push(hallLight);
         addRoof(group, width + 3.5, depth + 3.2, 1 + height + .15, 0);
         if (tier) {
           addBox(group, [width * .58, height * .64, depth * .48], [0, 1 + height + 2.25, 0], wallMaterial);
@@ -2387,13 +2902,53 @@
         const finial = new THREE.Mesh(new THREE.SphereGeometry(.085, 10, 8), WORLD.materials.bronze);
         finial.position.y = 2.18; group.add(finial);
 
-        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture("255,171,82"), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .2 }));
-        glow.position.y = 1.47; glow.scale.set(2.35, 2.35, 1); group.add(glow);
-        const light = new THREE.PointLight(0xffa34f, coarsePointer.matches ? .48 : .72, 5.2 * s, 2);
+        if (!WORLD.lanternGlowMap) WORLD.lanternGlowMap = glowTexture("255,107,42");
+        const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: WORLD.lanternGlowMap, color: 0xff7a35, transparent: true, depthWrite: false,
+          blending: THREE.AdditiveBlending, opacity: activeTheme === "night" ? .68 : .21,
+          fog: false, toneMapped: false
+        }));
+        glow.position.y = 1.47; glow.scale.setScalar(activeTheme === "night" ? 3.7 : 2.35); glow.renderOrder = 3; group.add(glow);
+
+        const light = new THREE.PointLight(
+          0xff7a35,
+          activeTheme === "night" ? (coarsePointer.matches ? 2.35 : 3.4) : (coarsePointer.matches ? .48 : .72),
+          (activeTheme === "night" ? 10.5 : 5.2) * s,
+          2
+        );
         light.position.y = 1.47; group.add(light);
 
-        WORLD.lanterns.push({ group, glow, light, baseIntensity: light.intensity });
+        WORLD.lanterns.push({
+          group, glow, light, scale: s, baseIntensity: light.intensity,
+          baseGlowOpacity: activeTheme === "night" ? .68 : .21
+        });
         WORLD.architecture.add(group);
+      }
+
+      function buildLanternPools() {
+        const geometry = new THREE.PlaneGeometry(5.8, 5.8);
+        const material = new THREE.MeshBasicMaterial({
+          map: WORLD.lanternGlowMap, color: 0xff6e2d, transparent: true, depthWrite: false,
+          blending: THREE.AdditiveBlending, opacity: activeTheme === "night" ? .36 : .055,
+          fog: false, toneMapped: false, side: THREE.DoubleSide
+        });
+        const pools = new THREE.InstancedMesh(geometry, material, WORLD.lanterns.length);
+        const matrix = new THREE.Matrix4();
+        const rotation = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+        const position = new THREE.Vector3();
+        const scale = new THREE.Vector3();
+        WORLD.lanterns.forEach((lantern, index) => {
+          position.copy(lantern.group.position); position.y += .028;
+          scale.setScalar(lantern.scale);
+          matrix.compose(position, rotation, scale);
+          pools.setMatrixAt(index, matrix);
+        });
+        pools.instanceMatrix.needsUpdate = true;
+        pools.name = "instanced-lantern-light-pools";
+        pools.renderOrder = 1;
+        pools.frustumCulled = false;
+        WORLD.lanternPoolMesh = pools;
+        WORLD.architecture.add(pools);
       }
 
       function createLeafClusterGeometry(blossom = false) {
@@ -2480,17 +3035,6 @@
         if (foliage.instanceColor) foliage.instanceColor.needsUpdate = true;
         foliage.castShadow = innerWidth >= 700; foliage.receiveShadow = true; group.add(foliage);
         WORLD.environment.add(group); WORLD.trees.push({ group, foliage, blossom, seed }); return group;
-      }
-
-      function createSeal(index, x, y, z, char) {
-        const group = new THREE.Group(); group.position.set(x, y, z); group.name = `project-seal-${index}`;
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(.82, .095, 10, 36), WORLD.materials.roofEdge); group.add(ring);
-        const disc = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, .13, 8), WORLD.materials.jadeBright.clone()); disc.rotation.x = Math.PI / 2; group.add(disc);
-        const canvas = canvasTexture(256, (ctx, size) => { ctx.fillStyle = "#f0d687"; ctx.font = "600 150px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(char, size / 2, size / 2 + 9); ctx.strokeStyle = "rgba(245,222,146,.7)"; ctx.lineWidth = 6; ctx.strokeRect(20, 20, size - 40, size - 40); });
-        const glyph = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.05), new THREE.MeshBasicMaterial({ map: canvas, transparent: true, side: THREE.DoubleSide })); glyph.position.z = .08; group.add(glyph);
-        const proxy = new THREE.Mesh(new THREE.SphereGeometry(1.15, 12, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); proxy.userData.project = index; proxy.layers.set(1); group.add(proxy);
-        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture("225,185,80"), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .18 })); glow.scale.set(4, 4, 1); glow.position.z = -.2; group.add(glow);
-        group.rotation.y = .08 * (index - 1); WORLD.interactives.add(group); WORLD.seals.push({ group, ring, disc, glyph, proxy, glow, state: "idle", baseY: y, index }); return group;
       }
 
       function hash2(x, z) {
@@ -2629,7 +3173,8 @@
         WORLD.skyTexture = new THREE.CanvasTexture(WORLD.skyCanvas);
         WORLD.skyTexture.encoding = THREE.sRGBEncoding;
         WORLD.skyTexture.minFilter = THREE.LinearFilter; WORLD.skyTexture.magFilter = THREE.LinearFilter;
-        paintSky(SKY_STATES[0], SKY_STATES[0], 0);
+        const initialSky = activeTheme === "night" ? NIGHT_SKY_STATES[0] : DAY_SKY_STATES[0];
+        paintSky(initialSky, initialSky, 0);
         const material = new THREE.MeshBasicMaterial({
           name: "six-stop-sky", map: WORLD.skyTexture, side: THREE.BackSide,
           depthWrite: false, fog: false, toneMapped: false
@@ -2637,6 +3182,41 @@
         WORLD.sky = new THREE.Mesh(new THREE.SphereGeometry(205, 32, 18), material);
         WORLD.sky.position.set(0, 0, -24); WORLD.sky.renderOrder = -1000; WORLD.sky.frustumCulled = false;
         WORLD.atmosphere.add(WORLD.sky);
+        buildStarField();
+      }
+
+      function buildStarField() {
+        const count = coarsePointer.matches ? 760 : 1320;
+        const positions = [], colors = [];
+        const palette = [0xd8ecf7, 0xf0ead4, 0x9fc7df, 0xffd49a].map(value => new THREE.Color(value));
+        let seed = 881;
+        const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+        for (let i = 0; i < count; i++) {
+          const radius = 154 + random() * 30;
+          const azimuth = random() * Math.PI * 2;
+          const elevation = .08 + Math.pow(random(), .72) * 1.12;
+          const horizontal = Math.cos(elevation) * radius;
+          positions.push(
+            Math.cos(azimuth) * horizontal,
+            8 + Math.sin(elevation) * radius,
+            -24 + Math.sin(azimuth) * horizontal
+          );
+          const color = palette[Math.floor(random() * palette.length)].clone().multiplyScalar(.68 + random() * .32);
+          colors.push(color.r, color.g, color.b);
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+        const material = new THREE.PointsMaterial({
+          name: "night-sky-stars", map: starTexture(), size: coarsePointer.matches ? 1.25 : 1.55,
+          sizeAttenuation: false, transparent: true, opacity: activeTheme === "night" ? .92 : 0,
+          vertexColors: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, toneMapped: false
+        });
+        WORLD.stars = new THREE.Points(geometry, material);
+        WORLD.stars.name = "star-filled-night-sky";
+        WORLD.stars.renderOrder = -999;
+        WORLD.stars.frustumCulled = false;
+        WORLD.atmosphere.add(WORLD.stars);
       }
 
       function buildTerrain() {
@@ -2754,13 +3334,34 @@
         const bridge = addBox(WORLD.environment, [11, .65, 13], [0, .4, 5], WORLD.materials.stone); bridge.receiveShadow = true;
         createBalustrade(-5.2, -1, -5.2, 11, .85); createBalustrade(5.2, -1, 5.2, 11, .85);
         for (let x = -28; x <= 28; x += 4.6) { if (Math.abs(x) < 7) continue; createBalustrade(x, 0, x + 3.8, 0, .72); createBalustrade(x, 10, x + 3.8, 10, .72); }
-        const sunMat = new THREE.SpriteMaterial({ map: glowTexture("255,218,149"), color: 0xffe0a2, transparent: true, depthWrite: false, opacity: .85 }); WORLD.sunDisc = new THREE.Sprite(sunMat); WORLD.sunDisc.position.set(-36, 31, -112); WORLD.sunDisc.scale.set(19, 19, 1); WORLD.environment.add(WORLD.sunDisc);
+        WORLD.celestialMaps = { day: glowTexture("255,218,149"), night: moonTexture() };
+        const celestialMat = new THREE.SpriteMaterial({
+          map: activeTheme === "night" ? WORLD.celestialMaps.night : WORLD.celestialMaps.day,
+          color: activeTheme === "night" ? 0xffffff : 0xffe0a2,
+          transparent: true, depthWrite: false, fog: false, toneMapped: false, opacity: activeTheme === "night" ? .98 : .85
+        });
+        WORLD.sunDisc = new THREE.Sprite(celestialMat);
+        WORLD.sunDisc.position.set(...(activeTheme === "night" ? MOON_POSITION : [-36, 31, -112]));
+        WORLD.sunDisc.scale.setScalar(activeTheme === "night" ? 18 : 19);
+        WORLD.sunDisc.name = "sun-or-full-moon";
+        WORLD.environment.add(WORLD.sunDisc);
+        WORLD.moonHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: moonHaloTexture(), color: 0xd5efff, transparent: true, depthWrite: false,
+          fog: false, toneMapped: false, blending: THREE.AdditiveBlending, opacity: activeTheme === "night" ? .58 : 0
+        }));
+        WORLD.moonHalo.name = "radiant-full-moon-halo";
+        WORLD.moonHalo.position.set(...MOON_POSITION);
+        WORLD.moonHalo.position.z -= .35;
+        WORLD.moonHalo.scale.setScalar(40);
+        WORLD.moonHalo.visible = activeTheme === "night";
+        WORLD.environment.add(WORLD.moonHalo);
         const cloudMap = cloudTexture(); for (let i = 0; i < 7; i++) { const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudMap, transparent: true, depthWrite: false, opacity: .44 })); sprite.position.set(-42 + i * 15, 18 + (i % 3) * 4, -55 - (i % 2) * 12); sprite.scale.set(22 + (i % 2) * 8, 9 + (i % 3) * 2, 1); sprite.userData.baseX = sprite.position.x; sprite.userData.speed = .12 + i * .015; WORLD.clouds.push(sprite); WORLD.atmosphere.add(sprite); }
         createTree(-24, -9, 1.35, true, 11); createTree(21, -6, 1.25, false, 12);
         createTree(-18, -32, 1.1, false, 13); createTree(19, -26, 1.2, true, 14);
         createTree(-26, -49, 1.4, false, 15); createTree(27, -46, 1.35, true, 16);
         createTree(-31, -21, .92, false, 21); createTree(31, -19, .88, false, 22);
         createTree(-15, -61, 1.12, true, 23); createTree(16, -63, 1.18, false, 24);
+        applySceneTheme();
       }
 
       function buildPalace() {
@@ -2779,23 +3380,145 @@
         audienceCourt.rotation.x = -Math.PI / 2; audienceCourt.position.set(0, 1.205, -43); audienceCourt.receiveShadow = true; audienceCourt.name = "textured-audience-court"; WORLD.architecture.add(audienceCourt);
         createBalustrade(-27, -27, 27, -27, 1.25); createBalustrade(-27, -58, 27, -58, 1.25); createBalustrade(-27, -27, -27, -58, 1.25); createBalustrade(27, -27, 27, -58, 1.25);
         const lanternRows = [
+          { z: 30, groundY: -.03, scale: .88 },
           { z: 19, groundY: -.03, scale: .9 },
+          { z: 7, groundY: -.03, scale: .92 },
           { z: -4, groundY: -.03, scale: .9 },
           { z: -16, groundY: -.03, scale: .9 },
           { z: -31, groundY: 1.205, scale: 1.15 }
         ];
         [-7.3, 7.3].forEach(x => lanternRows.forEach(row => createLantern(x, row.z, row.groundY, row.scale)));
+        buildLanternPools();
         for (let i = 0; i < 8; i++) { const pond = new THREE.Mesh(new THREE.CircleGeometry(1.1 + i % 3 * .25, 20), WORLD.materials.water); pond.rotation.x = -Math.PI / 2; pond.position.set(-18 + (i % 4) * 3.4, .06, -9 - Math.floor(i / 4) * 4); WORLD.chapterSets.add(pond); const lotus = new THREE.Mesh(new THREE.SphereGeometry(.22, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), WORLD.materials.blossom); lotus.position.set(pond.position.x, .18, pond.position.z); WORLD.chapterSets.add(lotus); }
-        createSeal(0, -4.5, 7.8, -34, "J"); createSeal(1, 0, 9.1, -33.5, "V"); createSeal(2, 4.5, 7.8, -34, "L");
+        applySceneTheme();
+      }
+
+      function buildLeafField() {
+        const leafQuality = params.get("q") || (coarsePointer.matches ? "low" : "high");
+        const count = leafQuality === "low" ? 110 : 260;
+        const texture = fallingLeafTexture();
+        texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
+        const material = new THREE.MeshStandardMaterial({
+          map: texture,
+          alphaTest: .42,
+          side: THREE.DoubleSide,
+          color: 0xffffff,
+          roughness: .84,
+          metalness: 0,
+          vertexColors: true,
+          emissive: 0x142d24,
+          emissiveIntensity: .20
+        });
+        const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(.40, .40), material, count);
+        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        mesh.frustumCulled = false;
+        mesh.renderOrder = 5;
+        mesh.castShadow = mesh.receiveShadow = false;
+        mesh.name = "camera-relative-falling-olive-leaves";
+
+        let seed = 404;
+        const random = () => {
+          seed += 0x6D2B79F5;
+          let value = seed;
+          value = Math.imul(value ^ value >>> 15, value | 1);
+          value ^= value + Math.imul(value ^ value >>> 7, value | 61);
+          return ((value ^ value >>> 14) >>> 0) / 4294967296;
+        };
+        const palette = [new THREE.Color(0x315d50), new THREE.Color(0x4f735e), new THREE.Color(0x748261)];
+        const leaves = Array.from({ length: count }, (_, index) => {
+          mesh.setColorAt(index, palette[index % palette.length]);
+          const x = (random() - .5) * 60;
+          const z = (random() - .5) * 60;
+          const y = random() * 26;
+          return {
+            x,
+            y,
+            z,
+            fall: .5 + random() * .9,
+            swayRate: .45 + random() * 1.5,
+            swayPhase: random() * Math.PI * 2,
+            swayAmount: .30 + random() * .95,
+            tumbleRate: (random() - .5) * 2.6,
+            roll: random() * Math.PI * 2,
+            rollRate: .5 + random() * 2,
+            tilt: random() * Math.PI * 2,
+            scale: .55 + random() * .9
+          };
+        });
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+        WORLD.leaves = {
+          mesh,
+          leaves,
+          seeded: false,
+          anchorX: Infinity,
+          anchorZ: Infinity,
+          matrix: new THREE.Matrix4(),
+          quaternion: new THREE.Quaternion(),
+          euler: new THREE.Euler(),
+          position: new THREE.Vector3(),
+          scale: new THREE.Vector3(),
+          forward: new THREE.Vector3()
+        };
+        WORLD.atmosphere.add(mesh);
+      }
+
+      function updateLeafField(dt) {
+        const field = WORLD.leaves;
+        if (!field) return;
+        const frozen = reduceMotion.matches;
+        const cameraY = camera.position.y;
+        const forward = field.forward;
+        camera.getWorldDirection(forward);
+        forward.y = 0;
+        if (forward.lengthSq() < 1e-6) forward.set(0, 0, -1); else forward.normalize();
+
+        const fieldX = camera.position.x + forward.x * 11;
+        const fieldZ = camera.position.z + forward.z * 11;
+        const cameraMoved = frozen && Math.hypot(camera.position.x - field.anchorX, camera.position.z - field.anchorZ) > .75;
+        const seedField = !field.seeded || cameraMoved;
+        field.seeded = true;
+        field.anchorX = camera.position.x;
+        field.anchorZ = camera.position.z;
+        const motionTime = frozen ? 0 : runtime;
+
+        field.leaves.forEach((leaf, index) => {
+          if (!frozen) {
+            leaf.y -= leaf.fall * dt;
+            leaf.roll += leaf.rollRate * dt;
+            leaf.tilt += leaf.tumbleRate * dt;
+          }
+          if (seedField || leaf.y < cameraY - 10) {
+            leaf.y = seedField ? cameraY - 10 + Math.random() * 26 : cameraY + 16;
+            const angle = Math.random() * Math.PI * 2;
+            const radius = Math.sqrt(Math.random()) * 12;
+            leaf.x = fieldX + Math.cos(angle) * radius;
+            leaf.z = fieldZ + Math.sin(angle) * radius;
+          }
+
+          const cameraX = camera.position.x;
+          const cameraZ = camera.position.z;
+          if (leaf.x - cameraX > 30) leaf.x -= 60;
+          else if (leaf.x - cameraX < -30) leaf.x += 60;
+          if (leaf.z - cameraZ > 30) leaf.z -= 60;
+          else if (leaf.z - cameraZ < -30) leaf.z += 60;
+
+          const sway = Math.sin(motionTime * leaf.swayRate + leaf.swayPhase);
+          field.position.set(
+            leaf.x + sway * leaf.swayAmount,
+            leaf.y,
+            leaf.z + Math.cos(motionTime * leaf.swayRate * .7 + leaf.swayPhase) * leaf.swayAmount * .6
+          );
+          field.euler.set(leaf.roll, leaf.tilt, sway * .55);
+          field.quaternion.setFromEuler(field.euler);
+          field.scale.setScalar(leaf.scale);
+          field.matrix.compose(field.position, field.quaternion, field.scale);
+          field.mesh.setMatrixAt(index, field.matrix);
+        });
+        field.mesh.instanceMatrix.needsUpdate = true;
       }
 
       function buildAtmosphere() {
-        const count = quality.petals, positions = new Float32Array(count * 3); let seed = 404;
-        const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-        for (let i = 0; i < count; i++) { positions[i * 3] = (random() - .5) * 70; positions[i * 3 + 1] = 1 + random() * 22; positions[i * 3 + 2] = 15 - random() * 85; }
-        const geometry = new THREE.BufferGeometry(); geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-        const material = new THREE.PointsMaterial({ map: petalTexture(), color: 0xefb3ba, size: .42, transparent: true, opacity: .45, alphaTest: .1, depthWrite: false, sizeAttenuation: true });
-        WORLD.petals = new THREE.Points(geometry, material); WORLD.atmosphere.add(WORLD.petals);
+        buildLeafField();
         const hazeMap = glowTexture("235,244,226");
         for (let i = 0; i < 5; i++) { const haze = new THREE.Sprite(new THREE.SpriteMaterial({ map: hazeMap, transparent: true, opacity: .18, depthWrite: false })); haze.position.set((i - 2) * 17, 2, -5 - i * 14); haze.scale.set(32, 8, 1); haze.userData.phase = i * 1.7; WORLD.atmosphere.add(haze); }
       }
@@ -2857,40 +3580,44 @@
 
       function updateWorld(dt) {
         const max = CHAPTERS.length - 1; const value = clamp(rig.smooth, 0, max); const i = Math.min(max - 1, Math.floor(value)); const local = clamp(value - i, 0, 1);
-        const a = CHAPTERS[i].world, b = CHAPTERS[Math.min(max, i + 1)].world;
+        const night = activeTheme === "night";
+        const a = night ? NIGHT_WORLD_STATES[i] : CHAPTERS[i].world;
+        const b = night ? NIGHT_WORLD_STATES[Math.min(max, i + 1)] : CHAPTERS[Math.min(max, i + 1)].world;
+        const skyStates = night ? NIGHT_SKY_STATES : DAY_SKY_STATES;
         scene.fog.density = lerp(a.fog, b.fog, local); WORLD.key.intensity = lerp(a.key, b.key, local);
         const skyColor = new THREE.Color(a.sky).lerp(new THREE.Color(b.sky), local);
-        scene.background.copy(skyColor); scene.fog.color.copy(skyColor); paintSky(SKY_STATES[i], SKY_STATES[Math.min(max, i + 1)], local);
-        if (WORLD.petals) { WORLD.petals.material.opacity = lerp(a.petals, b.petals, local) * .62; if (!reduceMotion.matches) { WORLD.petals.rotation.y += dt * .012; const pos = WORLD.petals.geometry.attributes.position.array; for (let n = 0; n < pos.length; n += 3) { pos[n + 1] -= dt * (.22 + (n % 11) * .006); pos[n] += Math.sin(runtime * .45 + n) * dt * .025; if (pos[n + 1] < .3) pos[n + 1] = 22; } WORLD.petals.geometry.attributes.position.needsUpdate = true; } }
+        scene.background.copy(skyColor); scene.fog.color.copy(skyColor); paintSky(skyStates[i], skyStates[Math.min(max, i + 1)], local);
+        updateLeafField(dt);
         WORLD.clouds.forEach((cloud, n) => { if (!reduceMotion.matches) cloud.position.x = cloud.userData.baseX + Math.sin(runtime * cloud.userData.speed + n) * 3.5; });
         WORLD.foliageMaterials.forEach(material => { if (material.userData.shader?.uniforms?.uLeafTime) material.userData.shader.uniforms.uLeafTime.value = reduceMotion.matches ? 0 : runtime; });
         if (WORLD.materials.grass.userData.shader?.uniforms?.uGrassTime) WORLD.materials.grass.userData.shader.uniforms.uGrassTime.value = reduceMotion.matches ? 0 : runtime;
-        if (WORLD.water && !reduceMotion.matches) { WORLD.water.material.color.setHSL(.46, .23, .50 + Math.sin(runtime * .35) * .025); }
+        if (WORLD.water && !reduceMotion.matches) {
+          WORLD.water.material.color.setHSL(night ? .54 : .46, night ? .34 : .23, (night ? .16 : .50) + Math.sin(runtime * .35) * (night ? .012 : .025));
+        }
         WORLD.lanterns.forEach((lantern, n) => {
           const flicker = reduceMotion.matches ? 1 : .94
             + Math.sin(runtime * (2.15 + n * .07) + n * 1.7) * .055
             + Math.sin(runtime * (5.4 + n * .11) + n * .63) * .022;
-          lantern.glow.material.opacity = .17 + flicker * .045;
+          lantern.glow.material.opacity = lantern.baseGlowOpacity * flicker;
           lantern.light.intensity = lantern.baseIntensity * flicker;
         });
-        const sealWeight = lerp(a.seal, b.seal, local);
-        WORLD.seals.forEach((seal, n) => { if (!reduceMotion.matches) { seal.group.position.y = seal.baseY + Math.sin(runtime * .8 + n * 1.7) * .13; seal.group.rotation.z = Math.sin(runtime * .4 + n) * .035; } const active = seal.state === "active" ? 1 : seal.state === "hover" ? .65 : 0; seal.glow.material.opacity = .08 + sealWeight * .2 + active * .38; seal.disc.material.emissiveIntensity = .15 + sealWeight * .35 + active * .9; seal.group.scale.setScalar(1 + active * .12); });
-        WORLD.sunDisc.material.opacity = .62 + Math.sin(runtime * .2) * .05;
+        if (WORLD.lanternPoolMesh) {
+          const basePoolOpacity = night ? .36 : .055;
+          WORLD.lanternPoolMesh.material.opacity = basePoolOpacity * (reduceMotion.matches ? 1 : .96 + Math.sin(runtime * 2.15) * .025);
+        }
+        WORLD.hallLights.forEach((light, n) => {
+          const flicker = reduceMotion.matches ? 1 : .97 + Math.sin(runtime * (.47 + n * .05) + n) * .03;
+          light.intensity = (light.userData.baseIntensity || 0) * flicker;
+        });
+        WORLD.windowGlows.forEach((glow, n) => {
+          if (night) glow.material.opacity = glow.userData.nightOpacity * (reduceMotion.matches ? 1 : .96 + Math.sin(runtime * (.42 + n * .03) + n) * .04);
+        });
+        if (WORLD.stars) WORLD.stars.material.opacity = night ? .88 + Math.sin(runtime * .16) * .04 : 0;
+        WORLD.sunDisc.material.opacity = night ? .965 + Math.sin(runtime * .2) * .015 : .62 + Math.sin(runtime * .2) * .05;
+        if (WORLD.moonHalo && night) WORLD.moonHalo.material.opacity = .55 + Math.sin(runtime * .18) * .035;
       }
 
-      function setSealState(index, state) {
-        WORLD.seals.forEach((seal, i) => seal.state = i === index ? state : (seal.state === "active" ? "active" : "idle"));
-      }
-
-      function updateRaycast() {
-        if (!pointerDirty || activeChapter !== 4 || coarsePointer.matches) return;
-        pointerDirty = false; raycaster.setFromCamera(pointer, camera); const hits = raycaster.intersectObjects(WORLD.seals.map(item => item.proxy), false); const next = hits.length ? hits[0].object.userData.project : -1;
-        hoveredSeal = next; dom.canvas.style.cursor = next >= 0 ? "pointer" : "default";
-        WORLD.seals.forEach((seal, index) => { if (seal.state !== "active") seal.state = index === next ? "hover" : "idle"; });
-      }
-
-      addEventListener("pointermove", event => { rig.mouseX = (event.clientX / innerWidth - .5) * 2; rig.mouseY = (event.clientY / innerHeight - .5) * -2; if (pointer) { pointer.x = (event.clientX / innerWidth) * 2 - 1; pointer.y = -(event.clientY / innerHeight) * 2 + 1; pointerDirty = true; if (renderer && camera) updateRaycast(); } }, { passive: true });
-      addEventListener("click", event => { if (event.target.closest?.("a, button, #detail-panel")) return; if (hoveredSeal >= 0 && activeChapter === 4) openDetail(hoveredSeal, "3d"); });
+      addEventListener("pointermove", event => { rig.mouseX = (event.clientX / innerWidth - .5) * 2; rig.mouseY = (event.clientY / innerHeight - .5) * -2; }, { passive: true });
 
       function onScroll() {
         const current = scrollY; rig.direction = current >= lastScroll ? 1 : -1; lastScroll = current; rig.exact = progressFor(current); updateChapterUI(nearestChapter(rig.exact)); dom.topbar.classList.toggle("stuck", current > 18);
@@ -2916,7 +3643,7 @@
         if (hidden) return;
         const raw = lastTime ? Math.min((now - lastTime) / 1000, 1 / 30) : 1 / 60; lastTime = now; runtime += raw;
         rig.exact = progressFor(scrollY); rig.smooth = reduceMotion.matches ? rig.exact : damp(rig.smooth, rig.exact, 5.4, raw);
-        updateCamera(raw); updateWorld(raw); updateRaycast(); renderer.render(scene, camera);
+        updateCamera(raw); updateWorld(raw); renderer.render(scene, camera);
         if (!reduceMotion.matches && runtime > 2) { if (raw > .026) slowFrames++; else slowFrames = Math.max(0, slowFrames - 2); if (slowFrames > 90 && quality.dpr > 1) { quality.dpr = Math.max(1, quality.dpr * .82); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, quality.dpr)); renderer.setSize(innerWidth, innerHeight, false); slowFrames = 0; } }
         if (DEBUG && Math.floor(runtime * 4) % 2 === 0) { const info = renderer.info.render; dom.debug.textContent = `chapter ${activeChapter} / exact ${rig.exact.toFixed(3)} / smooth ${rig.smooth.toFixed(3)}\ncamera ${camera.position.toArray().map(v => v.toFixed(1)).join(", ")} / fov ${camera.fov.toFixed(1)}\n${info.calls} calls · ${info.triangles.toLocaleString()} triangles · DPR ${renderer.getPixelRatio().toFixed(2)}\n${WORLD.grass?.count || 0} grass · ${WORLD.stones?.count || 0} stones`;
         }
@@ -2957,7 +3684,7 @@
           addEventListener("beforeunload", dispose, { once: true });
           reduceMotion.addEventListener?.("change", () => { rig.smooth = rig.exact; if (window.ScrollTrigger) ScrollTrigger.refresh(); });
           onScroll(); lastTime = performance.now(); animationFrame = requestAnimationFrame(frame);
-          window.__palacePortfolio = { fallback: false, CHAPTERS, WORLD, rig, renderer, scene, camera, anchors: () => anchors, goTo: index => scrollTo({ top: anchors[clamp(index, 0, anchors.length - 1)], behavior: "auto" }), textureAudit: () => WORLD.textureAudit, metrics: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, dpr: renderer.getPixelRatio(), chapter: activeChapter, exact: rig.exact, grass: WORLD.grass?.count || 0, stones: WORLD.stones?.count || 0, terrainVertices: WORLD.terrain?.geometry.attributes.position.count || 0 }) };
+          window.__palacePortfolio = { fallback: false, CHAPTERS, WORLD, rig, renderer, scene, camera, anchors: () => anchors, goTo: index => scrollTo({ top: anchors[clamp(index, 0, anchors.length - 1)], behavior: "auto" }), textureAudit: () => WORLD.textureAudit, metrics: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, dpr: renderer.getPixelRatio(), chapter: activeChapter, exact: rig.exact, grass: WORLD.grass?.count || 0, stones: WORLD.stones?.count || 0, terrainVertices: WORLD.terrain?.geometry.attributes.position.count || 0, leaves: WORLD.leaves?.leaves.length || 0 }) };
         } catch (error) { fallback(error); }
       }
 
